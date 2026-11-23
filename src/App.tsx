@@ -8,10 +8,7 @@ import { TechStack } from './components/TechStack'
 
 function App() {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0B0B12] text-slate-100">
-      <div className="pointer-events-none absolute top-[-220px] left-1/2 h-[620px] w-[820px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,_rgba(139,92,246,0.26)_0%,_rgba(139,92,246,0.08)_40%,_transparent_72%)] blur-3xl" />
-      <div className="pointer-events-none absolute right-[-260px] bottom-[-200px] h-[540px] w-[540px] rounded-full bg-violet-500/10 blur-3xl" />
-
+    <div className="min-h-screen bg-canvas text-ink">
       <Navbar />
 
       <motion.main

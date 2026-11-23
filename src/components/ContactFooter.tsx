@@ -5,8 +5,8 @@ import { SectionTitle } from './SectionTitle'
 
 export function ContactFooter() {
   return (
-    <footer id="contact" className="px-4 pt-16 pb-8 md:px-8 md:pt-24 md:pb-10">
-      <div className="mx-auto w-full max-w-6xl rounded-2xl border border-white/10 bg-gradient-to-b from-[#161625] to-[#11111d] p-6 md:p-10">
+    <footer id="contact" className="px-4 py-7 md:px-8 md:py-10">
+      <div className="mx-auto w-full max-w-6xl rounded-lg border border-line bg-panel p-6 md:p-10">
         <Reveal>
           <SectionTitle
             centered
@@ -26,20 +26,20 @@ export function ContactFooter() {
                   href={item.href}
                   target={item.href.startsWith('http') ? '_blank' : undefined}
                   rel={item.href.startsWith('http') ? 'noreferrer' : undefined}
-                  className="block rounded-xl border border-white/10 bg-slate-900/65 p-4 text-left transition hover:border-violet-400/35 hover:bg-violet-500/10"
+                  className="block rounded-md border border-line bg-panel p-4 text-left transition hover:border-line hover:bg-topic"
                 >
-                  <span className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/35 bg-violet-500/20 text-violet-200">
+                  <span className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-md border border-line bg-topic text-link">
                     <Icon size={16} />
                   </span>
-                  <p className="text-sm text-slate-500">{item.label}</p>
-                  <p className="mt-1 text-sm font-medium text-slate-200">{item.value}</p>
+                  <p className="text-sm text-muted">{item.label}</p>
+                  <p className="mt-1 break-words text-sm font-medium text-ink">{item.value}</p>
                 </motion.a>
               </StaggerItem>
             )
           })}
         </Stagger>
 
-        <p className="mt-9 border-t border-white/10 pt-6 text-center text-sm text-slate-500">
+        <p className="mt-9 border-t border-line pt-6 text-center text-sm text-muted">
           © 2026 Andrew Chumakov
         </p>
       </div>

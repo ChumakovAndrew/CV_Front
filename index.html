@@ -5,6 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Andrew Chumakov | Frontend Developer</title>
+    <script>
+      let savedTheme
+      try {
+        savedTheme = localStorage.getItem('cv-theme')
+      } catch {
+        // Storage can be disabled by browser settings.
+      }
+      document.documentElement.dataset.theme =
+        savedTheme === 'light' || savedTheme === 'dark'
+          ? savedTheme
+          : window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark'
+    </script>
   </head>
   <body>
     <div id="root"></div>
