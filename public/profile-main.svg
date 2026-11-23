@@ -1,0 +1,19 @@
+<svg width="640" height="760" viewBox="0 0 640 760" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1E1B35" />
+      <stop offset="1" stop-color="#0C0C16" />
+    </linearGradient>
+    <radialGradient id="halo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(320 250) rotate(90) scale(250 220)">
+      <stop stop-color="#8B5CF6" stop-opacity="0.5" />
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="760" rx="42" fill="url(#bg)" />
+  <rect x="50" y="52" width="540" height="656" rx="34" fill="#11111D" stroke="rgba(255,255,255,0.08)" />
+  <circle cx="320" cy="274" r="190" fill="url(#halo)" />
+  <circle cx="320" cy="262" r="134" fill="#181829" stroke="rgba(255,255,255,0.18)" />
+  <path d="M245 460C245 417.5 279.5 383 322 383H323C365.5 383 400 417.5 400 460V510H245V460Z" fill="#212134" />
+  <rect x="194" y="523" width="252" height="84" rx="22" fill="#181825" />
+  <text x="320" y="571" text-anchor="middle" fill="#F8FAFC" font-family="Inter, Arial, sans-serif" font-size="46" font-weight="700">AC</text>
+</svg>
