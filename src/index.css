@@ -17,7 +17,6 @@
   --color-skill-ink: #ffca9f;
   --color-brand: #a33c24;
   --color-accent: #6742a0;
-  --color-accent-hover: #543484;
 }
 
 :root {
@@ -51,12 +50,6 @@
 :focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 3px;
-}
-
-@layer components {
-  .cv-button-primary {
-    @apply border-transparent bg-accent text-white hover:bg-accent-hover;
-  }
 }
 
 @media print {

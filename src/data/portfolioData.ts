@@ -1,11 +1,8 @@
 import {
-  BriefcaseBusiness,
   Code2,
   FolderGit2,
   Layers3,
-  Mail,
   Rocket,
-  Send,
   UserRound,
   GitCommitHorizontal,
 } from 'lucide-react'
@@ -15,7 +12,6 @@ export const navLinks = [
   { label: 'Проєкти', href: '#projects', icon: FolderGit2 },
   { label: 'Навички', href: '#skills', icon: Code2 },
   { label: 'Інформація', href: '#about', icon: UserRound },
-  { label: 'Контакти', href: '#contact', icon: Mail },
 ]
 
 export const aboutHighlights = [
@@ -23,13 +19,6 @@ export const aboutHighlights = [
   'Вивчаю TypeScript і поглиблюю знання архітектури фронтенду',
   'Розвиваю навички на власних проєктах',
   'Розглядаю вакансії фронтенд-розробника початкового рівня',
-]
-
-export const metadata = [
-  { title: 'Місто', value: 'Київ' },
-  { title: 'Країна', value: 'Україна' },
-  { title: 'Статус', value: 'Відкритий до пропозицій' },
-  { title: 'Формат роботи', value: 'Повна зайнятість / фриланс' },
 ]
 
 export const techCards = [
@@ -80,32 +69,5 @@ export const projects = [
     image: '/project-spotify.svg',
     demoUrl: '#',
     githubUrl: '#',
-  },
-]
-
-export const contactLinks = [
-  {
-    label: 'Електронна пошта',
-    value: 'andrew.chumakov.dev@gmail.com',
-    href: 'mailto:andrew.chumakov.dev@gmail.com',
-    icon: Mail,
-  },
-  {
-    label: 'Telegram',
-    value: '@andrew_chumakov',
-    href: 'https://t.me/andrew_chumakov',
-    icon: Send,
-  },
-  {
-    label: 'LinkedIn',
-    value: 'Андрій Чумаков',
-    href: 'https://www.linkedin.com/',
-    icon: BriefcaseBusiness,
-  },
-  {
-    label: 'GitHub',
-    value: 'github.com/chumakov-andrew',
-    href: 'https://github.com/',
-    icon: UserRound,
   },
 ]

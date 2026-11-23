@@ -31,10 +31,16 @@ Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified 
 
 ## Updates feed
 
-The Updates section replaces Experience and accepts both the current `#updates` link and older `#experience` links.
+Ready for review. The Updates section replaces Experience and accepts both the current `#updates` link and older `#experience` links.
 
 To publish an update, add an entry to `src/data/updates.ts` with a unique `id`, an ISO calendar date (`YYYY-MM-DD`), a category (`working` or `news`), and a title and description in both languages. Optionally supply localized `details` and `linkLabel`, and a shared `href`. The most recent dates appear first. For entries with the same date, file order is preserved. Rebuild and publish the site for readers to see the change.
 
 The two initial entries summarize verified portfolio changes. The in-progress filter has an empty state until an entry is added.
 
 Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified the legacy link, keyboard filtering and detail expansion, English localization, in-panel navigation, and horizontal overflow.
+
+Removed the profile facts list and introductory paragraph from the Info panel. Lint, build, and whitespace checks passed.
+
+Removed the Contact and Download CV actions from the profile header. Lint, build, and whitespace checks passed.
+
+Removed the Collaboration panel and its sidebar link.

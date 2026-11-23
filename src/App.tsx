@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
-import { ContactFooter } from './components/ContactFooter'
 import { Updates } from './components/Updates'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
@@ -50,10 +49,7 @@ function App() {
                 <Projects />
                 <TechStack />
               </div>
-              <div className="min-w-0 space-y-5">
-                <About />
-                <ContactFooter />
-              </div>
+              <About />
             </div>
           </div>
         </main>
