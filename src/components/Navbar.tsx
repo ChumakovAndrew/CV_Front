@@ -101,7 +101,7 @@ export function Navbar({ onLanguageChange }: { onLanguageChange: (language: Lang
               <a
                 href={href}
                 onClick={() => setMenuOpen(false)}
-                aria-current={activeSection === href ? 'location' : undefined}
+                aria-current={(activeSection === href || (activeSection === '#experience' && href === '#updates')) ? 'location' : undefined}
                 className="relative flex min-h-[30px] items-center gap-2 rounded-lg px-2 text-sm text-muted hover:bg-control-hover hover:text-ink focus-visible:bg-control-hover aria-[current=location]:bg-control-hover aria-[current=location]:font-semibold aria-[current=location]:text-ink aria-[current=location]:before:absolute aria-[current=location]:before:inset-y-1 aria-[current=location]:before:-left-2 aria-[current=location]:before:w-0.5 aria-[current=location]:before:rounded-full aria-[current=location]:before:bg-brand"
               >
                 <span className="grid size-6 shrink-0 place-items-center" aria-hidden="true">

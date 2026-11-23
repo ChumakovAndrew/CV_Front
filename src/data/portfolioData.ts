@@ -11,32 +11,11 @@ import {
 } from 'lucide-react'
 
 export const navLinks = [
-  { label: 'Досвід', href: '#experience', icon: GitCommitHorizontal },
+  { label: 'Оновлення', href: '#updates', icon: GitCommitHorizontal },
   { label: 'Проєкти', href: '#projects', icon: FolderGit2 },
   { label: 'Навички', href: '#skills', icon: Code2 },
   { label: 'Інформація', href: '#about', icon: UserRound },
   { label: 'Контакти', href: '#contact', icon: Mail },
-]
-
-export const portfolioMilestones = [
-  {
-    revision: 'd424e69',
-    date: '2026-11-23',
-    title: 'Профіль у стилі GitLab',
-    description: 'Перебудував макет із бічною навігацією та окремою прокруткою панелі вмісту.',
-  },
-  {
-    revision: 'f3d948b',
-    date: '2026-11-23',
-    title: 'Світла й темна теми',
-    description: 'Додав перемикач тем із підтримкою системних налаштувань і збереженням вибору після перезавантаження.',
-  },
-  {
-    revision: '83afe71',
-    date: '2026-11-23',
-    title: 'Запуск портфоліо',
-    description: 'Створив портфоліо на React і TypeScript із розділами проєктів, навичок і контактів.',
-  },
 ]
 
 export const aboutHighlights = [

@@ -28,3 +28,13 @@ Lint, the production build, and the whitespace check passed. Chromium at 320 and
 The sidebar uses a compact profile row with an avatar, consistent section icons, and an accent marker for the current section. Info and contact links point to the existing panels.
 
 Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified the avatar, active marker state, keyboard navigation to contacts, and the localized contact label.
+
+## Updates feed
+
+The Updates section replaces Experience and accepts both the current `#updates` link and older `#experience` links.
+
+To publish an update, add an entry to `src/data/updates.ts` with a unique `id`, an ISO calendar date (`YYYY-MM-DD`), a category (`working` or `news`), and a title and description in both languages. Optionally supply localized `details` and `linkLabel`, and a shared `href`. The most recent dates appear first. For entries with the same date, file order is preserved. Rebuild and publish the site for readers to see the change.
+
+The two initial entries summarize verified portfolio changes. The in-progress filter has an empty state until an entry is added.
+
+Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified the legacy link, keyboard filtering and detail expansion, English localization, in-panel navigation, and horizontal overflow.
