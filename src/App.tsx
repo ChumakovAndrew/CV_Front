@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
+import { Blog } from './components/Blog'
+import { blogArticles, getArticleText } from './data/blog'
 import { Updates } from './components/Updates'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { Projects } from './components/Projects'
-import { TechStack } from './components/TechStack'
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => {
@@ -18,10 +19,12 @@ function App() {
     return 'uk'
   })
   const [locationHash, setLocationHash] = useState(() => window.location.hash)
-  const updatesPage = locationHash === '#updates' || locationHash === '#experience'
-  const projectsPage = locationHash === '#projects'
-  const page = updatesPage ? 'updates' : projectsPage ? 'projects' : 'profile'
-  const activeSection = updatesPage ? '#updates' : locationHash || '#hero'
+  const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
+  const blogSlug = locationHash.startsWith('#blog/') ? locationHash.slice('#blog/'.length) || undefined : undefined
+  const activeSection = locationHash === '#experience' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
+  const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog' } as const
+  const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
+  const article = blogArticles.find(({ slug }) => encodeURIComponent(slug) === blogSlug)
 
   useEffect(() => {
     const updateLocation = () => setLocationHash(window.location.hash)
@@ -39,10 +42,16 @@ function App() {
   useEffect(() => {
     document.documentElement.lang = language
     const name = translate(language, 'Андрій Чумаков')
+    const pageTitles = {
+      updates: 'Оновлення',
+      projects: 'Проєкти',
+      about: 'Про мене',
+      blog: blogSlug && !article ? 'Статтю не знайдено' : 'Блог',
+    }
     document.title = page === 'profile'
       ? `${name} | ${translate(language, 'Фронтенд-розробник')}`
-      : `${translate(language, page === 'updates' ? 'Оновлення' : 'Проєкти')} | ${name}`
-  }, [language, page])
+      : `${(article && getArticleText(article, language).text.title) ?? translate(language, pageTitles[page])} | ${name}`
+  }, [article, blogSlug, language, page])
 
   function changeLanguage(nextLanguage: Language) {
     setLanguage(nextLanguage)
@@ -64,7 +73,10 @@ function App() {
         >
           {page !== 'profile' ? (
             <div className="mx-auto max-w-[69rem] px-4 py-6 sm:px-6">
-              {page === 'updates' ? <Updates standalone /> : <Projects standalone />}
+              {page === 'updates' && <Updates standalone />}
+              {page === 'projects' && <Projects standalone />}
+              {page === 'about' && <About standalone />}
+              {page === 'blog' && <Blog article={article} articleRequested={Boolean(blogSlug)} />}
             </div>
           ) : (
             <>
@@ -75,7 +87,6 @@ function App() {
                   <div className="min-w-0 space-y-5">
                     <Updates />
                     <Projects />
-                    <TechStack />
                   </div>
                   <About />
                 </div>

@@ -17,6 +17,9 @@
   --color-skill-ink: #ffca9f;
   --color-brand: #a33c24;
   --color-accent: #6742a0;
+  --shell-lavender: #7457b930;
+  --shell-peach: #bd65451e;
+  --scroll-thumb: #77798499;
 }
 
 :root {
@@ -39,6 +42,47 @@
   --color-topic: #eeeef1;
   --color-skill: #fff0d9;
   --color-skill-ink: #73380f;
+  --shell-lavender: #b89ae34d;
+  --shell-peach: #f5ac8d45;
+  --scroll-thumb: #83848e99;
+}
+
+.cv-shell {
+  background-image:
+    radial-gradient(ellipse at 100% 5%, var(--shell-lavender), transparent 32%),
+    radial-gradient(ellipse at 100% 35%, var(--shell-peach), transparent 36%);
+}
+
+.cv-content {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+  scrollbar-gutter: stable;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .cv-content {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .cv-content::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .cv-content::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  .cv-content::-webkit-scrollbar-thumb {
+    border-inline: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+  }
+
+  .cv-content::-webkit-scrollbar-track {
+    margin-block: 8px;
+    background: transparent;
+  }
 }
 
 @layer components {
@@ -73,9 +117,79 @@
     overflow: visible;
   }
 
+  .cv-shell {
+    background-image: none;
+  }
+
   .cv-content {
     margin: 0;
     border: 0;
     box-shadow: none;
+  }
+}
+
+@layer components {
+  .blog-markdown {
+    @apply space-y-4 leading-relaxed break-words;
+  }
+
+  .blog-markdown :is(h1, h2, h3, h4, h5, h6) {
+    @apply mt-6 font-semibold tracking-tight;
+  }
+
+  .blog-markdown :is(h1, h2) {
+    @apply border-b border-line pb-2 text-2xl;
+  }
+
+  .blog-markdown h3 {
+    @apply text-xl;
+  }
+
+  .blog-markdown a {
+    @apply text-link underline underline-offset-2;
+  }
+
+  .blog-markdown ul {
+    @apply list-disc pl-6;
+  }
+
+  .blog-markdown ol {
+    @apply list-decimal pl-6;
+  }
+
+  .blog-markdown .task-list-item {
+    @apply list-none;
+  }
+
+  .blog-markdown .task-list-item input {
+    @apply mr-1;
+  }
+
+  .blog-markdown blockquote {
+    @apply border-l-4 border-line pl-4 text-muted;
+  }
+
+  .blog-markdown :not(pre) > code {
+    @apply rounded bg-topic px-1 py-0.5 text-sm;
+  }
+
+  .blog-markdown pre {
+    @apply overflow-x-auto rounded-md border border-line bg-panel p-4 text-sm;
+  }
+
+  .blog-markdown img {
+    @apply h-auto max-w-full;
+  }
+
+  .blog-markdown table {
+    @apply border-collapse text-left text-sm;
+  }
+
+  .blog-markdown :is(th, td) {
+    @apply border border-line px-3 py-2;
+  }
+
+  .blog-markdown :is(th, tr:nth-child(even)) {
+    @apply bg-panel;
   }
 }

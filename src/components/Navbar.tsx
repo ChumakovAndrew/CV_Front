@@ -1,4 +1,4 @@
-import { isLanguage, languageOptions, useLanguage, type Language } from '../data/localization'
+import { useLanguage, type Language } from '../data/localization'
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { navLinks } from '../data/portfolioData'
@@ -20,9 +20,10 @@ export function Navbar({ activeSection, onLanguageChange }: NavbarProps) {
     document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
   )
   const menuButton = useRef<HTMLButtonElement>(null)
+  const languageLabel = t(language === 'uk' ? 'Перемкнути на англійську' : 'Перемкнути на українську')
   const nextTheme = theme === 'dark' ? 'light' : 'dark'
   const themeLabel = t(nextTheme === 'light' ? 'Увімкнути світлу тему' : 'Увімкнути темну тему')
-  const contentLink = activeSection === '#updates' || activeSection === '#projects' ? activeSection : '#hero'
+  const contentLink = ['#updates', '#projects', '#about', '#blog'].includes(activeSection) ? activeSection : '#hero'
 
   function toggleTheme() {
     document.documentElement.dataset.theme = nextTheme
@@ -36,7 +37,7 @@ export function Navbar({ activeSection, onLanguageChange }: NavbarProps) {
 
   return (
     <header
-      className="relative z-30 shrink-0 bg-header print:hidden"
+      className="relative z-30 shrink-0 print:hidden"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && menuOpen) {
           setMenuOpen(false)
@@ -48,25 +49,24 @@ export function Navbar({ activeSection, onLanguageChange }: NavbarProps) {
         {t('Перейти до вмісту')}
       </a>
       <div className="flex h-12 items-center justify-end px-3">
-        <div className="flex items-center gap-2">
-          <select
-            aria-label={t('Мова')}
-            value={language}
-            onChange={(event) => {
-              if (isLanguage(event.target.value)) onLanguageChange(event.target.value)
-            }}
-            className="min-h-9 max-w-28 rounded-md border border-line bg-canvas px-1.5 text-sm text-ink sm:max-w-none sm:px-2"
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onLanguageChange(language === 'uk' ? 'en' : 'uk')}
+            className="grid size-8 cursor-pointer place-items-center rounded-md text-sm font-medium text-ink hover:bg-control-hover"
+            aria-label={languageLabel}
+            title={languageLabel}
           >
-            {languageOptions.map(({ code, label }) => <option key={code} value={code} lang={code}>{label}</option>)}
-          </select>
+            {language === 'uk' ? 'EN' : 'UA'}
+          </button>
           <button
             type="button"
             onClick={toggleTheme}
-            className="cv-button size-9 justify-center p-0"
+            className="grid size-8 cursor-pointer place-items-center rounded-md text-ink hover:bg-control-hover"
             aria-label={themeLabel}
             title={themeLabel}
           >
-            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            {theme === 'dark' ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
           </button>
           <button
             ref={menuButton}

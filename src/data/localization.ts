@@ -1,18 +1,14 @@
 import { createContext, useContext } from 'react'
 
-export const languageOptions = [
-  { code: 'uk', label: 'Українська' },
-  { code: 'en', label: 'English' },
-] as const
-
-export type Language = (typeof languageOptions)[number]['code']
+export type Language = 'uk' | 'en'
 
 export function isLanguage(value: string | null): value is Language {
-  return languageOptions.some(({ code }) => code === value)
+  return value === 'uk' || value === 'en'
 }
 
 const translations: Record<string, string> = {
-  'Мова': 'Language',
+  'Перемкнути на англійську': 'Switch to English',
+  'Перемкнути на українську': 'Switch to Ukrainian',
   'Андрій Чумаков': 'Andrew Chumakov',
   'Фронтенд-розробник': 'Frontend Developer',
   'Профіль користувача': 'User profile',
@@ -31,7 +27,6 @@ const translations: Record<string, string> = {
   'Докладніше': 'Details',
   'Відкрити посилання': 'Open link',
   'Проєкти': 'Projects',
-  'Навички': 'Skills',
   'Перейти до вмісту': 'Skip to content',
   'Розділи портфоліо': 'Portfolio sections',
   'Відкрити меню': 'Open menu',
@@ -47,13 +42,20 @@ const translations: Record<string, string> = {
   'Прототип платформи для розробників із попереднім переглядом статей, фільтрами за тегами та зручним режимом читання.': 'A developer publishing platform prototype with article previews, tag filters and a reading view.',
   'Інтерфейс музичної аналітики з історією прослуховувань і найпопулярнішими виконавцями у вигляді карток.': 'A music analytics interface with cards for listening history and top artists.',
   'Інтерфейси для графіків': 'Chart UI',
-  'Технології': 'Tech Stack',
   'Основні технології': 'Core technologies',
   'Поглиблюю знання': 'Currently learning',
   'Знайомий із': 'Familiar with',
   'Адаптивний дизайн': 'Responsive design',
   'Інтеграція API': 'API integration',
   'Інформація': 'Info',
+  'Про мене': 'About',
+  'Блог': 'Blog',
+  'Усі статті': 'All articles',
+  'Статей поки немає.': 'No articles yet.',
+  'Статтю не знайдено': 'Article not found',
+  'Контакти': 'Contact',
+  'Я Андрій Чумаков, фронтенд-розробник. Створюю інтерфейси на React і працюю з JavaScript та TypeScript.': 'I’m Andrew Chumakov, a frontend developer. I build interfaces with React and work with JavaScript and TypeScript.',
+  'На власних проєктах практикую адаптивну верстку, інтеграцію API та організацію компонентів. Розглядаю пропозиції для фронтенд-розробників початкового рівня.': 'In my personal projects, I practice responsive layouts, API integration, and component organization. I’m open to junior frontend roles.',
   'Розробляю інтерфейси на React': 'I build interfaces with React',
   'Вивчаю TypeScript і поглиблюю знання архітектури фронтенду': 'I study TypeScript and deepen my frontend architecture skills',
   'Розвиваю навички на власних проєктах': 'I build skills through personal projects',

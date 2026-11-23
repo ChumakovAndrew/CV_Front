@@ -1,6 +1,7 @@
 import {
   Code2,
   FolderGit2,
+  BookOpen,
   Layers3,
   Rocket,
   UserRound,
@@ -10,8 +11,8 @@ import {
 export const navLinks = [
   { label: 'Оновлення', href: '#updates', icon: GitCommitHorizontal },
   { label: 'Проєкти', href: '#projects', icon: FolderGit2 },
-  { label: 'Навички', href: '#skills', icon: Code2 },
-  { label: 'Інформація', href: '#about', icon: UserRound },
+  { label: 'Блог', href: '#blog', icon: BookOpen },
+  { label: 'Про мене', href: '#about', icon: UserRound },
 ]
 
 export const aboutHighlights = [

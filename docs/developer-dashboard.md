@@ -72,3 +72,51 @@ The standalone Updates page uses text-only category controls with a semibold act
 The profile keeps Featured Projects and adds an All projects text link. That link and the sidebar open the standalone catalog at `#projects`, reusing the same cards and data.
 
 Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified the home cards, direct links and reload, browser Back, language switching, and the active sidebar item.
+
+### About page
+
+The profile retains its Info section and links to the standalone About view at `#about`. The sidebar opens the same page. Both views share profile copy and skill data.
+
+Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified both entry points, direct links and reload, browser Back, language switching, and horizontal overflow. Ready for review.
+
+Updated the standalone About page with a bilingual bio and links to the confirmed email address, Telegram account, and GitLab profile.
+
+Removed the Tech Stack cards and their sidebar link. The compact skill tags in the profile Info section remain available.
+
+The contact links are shared between the standalone About page and the right-hand Info block on the home page.
+
+### Blog page
+
+The sidebar opens the blog at `#blog`. The listing shows article dates and summaries. Each article opens at `#blog/<slug>`, and a missing article offers a link back to the list. The blog includes two bilingual test articles covering tables, fenced code, task lists, blockquotes, and links.
+
+To publish an article, place it at `src/data/blog/<slug>/uk.md` or `src/data/blog/<slug>/en.md`. Both files share the URL `#blog/<slug>`. If one translation is absent, readers see the available version. Put the same date in both files.
+
+Start each file with YAML metadata, followed by the Markdown body.
+
+```md
+---
+title: "Article title"
+summary: "Short description for the blog list."
+date: 2026-11-24
+---
+
+## First section
+
+Article content.
+```
+
+The renderer supports GitHub Flavored Markdown through `react-markdown` and `remark-gfm`. Raw HTML is skipped. Put images in `public` and link to them from Markdown. Rebuild and publish the site. Chromium with a temporary bilingual article verified tables, task lists, scrollable fenced code, language switching, dark mode, and no horizontal page overflow at 320 px.
+
+Lint, production build, and whitespace checks passed. Chromium verified the mobile empty and missing states and the bilingual article route, reload, and browser Back using a sample in a temporary copy. Ready for review.
+
+Styled the theme control as a compact icon button and the language control as a single EN/UA button. The button displays the language it switches to.
+
+Added a lavender and peach gradient behind the main content panel, with theme-specific intensity and a plain print background.
+
+The content panel uses a thin, theme-aware scrollbar and a stable gutter to keep content aligned between short and long pages.
+
+Removed the end buttons from the content scrollbar in Chromium and WebKit while preserving the thin scrollbar and scroll interactions.
+
+Inset the Chromium and WebKit scrollbar from the panel's rounded corners and right edge, and set the thumb to 60% opacity.
+
+Made the scrollbar thumb inset symmetric so its rounded ends remain centered.
