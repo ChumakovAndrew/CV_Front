@@ -44,3 +44,31 @@ Removed the profile facts list and introductory paragraph from the Info panel. L
 Removed the Contact and Download CV actions from the profile header. Lint, build, and whitespace checks passed.
 
 Removed the Collaboration panel and its sidebar link.
+
+### Unfiltered timeline
+
+The update timeline shows all entries in descending date order. Category labels and expandable details remain available. Lint, build, and whitespace checks passed. Ready for review.
+
+Removed the Tools and skills heading from the Info panel while retaining the list.
+
+Removed the visual bullets and indentation from the profile highlights while retaining list semantics.
+
+Removed the top-bar identity link. The profile remains accessible from the sidebar.
+
+Refined the update timeline with a continuous connector, compact event markers, and a separate date column on wider layouts. Lint, build, and whitespace checks passed.
+
+### Updates page and profile timeline
+
+The profile retains its original timeline with an All updates text link. The sidebar and link open the full timeline at `#updates`. The legacy `#experience` URL still opens the timeline. Both views share the same data, and the full view retains expandable details and project links.
+
+Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified direct links, browser Back, language switching, focus on cross-view anchors, and horizontal overflow. Ready for review.
+
+Increased the profile content maximum width from 69 rem to 75.9 rem.
+
+The standalone Updates page uses text-only category controls with a semibold active filter. The home timeline displays all entries.
+
+### Projects page
+
+The profile keeps Featured Projects and adds an All projects text link. That link and the sidebar open the standalone catalog at `#projects`, reusing the same cards and data.
+
+Lint, build, and whitespace checks passed. Chromium at 320 and 1440 px verified the home cards, direct links and reload, browser Back, language switching, and the active sidebar item.

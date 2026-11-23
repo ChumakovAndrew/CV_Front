@@ -8,12 +8,11 @@ export function About() {
     <section id="about" tabIndex={-1} className="space-y-3">
       <SectionTitle title={t('Інформація')} />
       <div className="space-y-3 text-sm">
-        <ul className="list-disc space-y-2 pl-5 text-muted">
+        <ul role="list" className="space-y-2 text-muted">
           {aboutHighlights.map((item) => <li key={item}>{t(item)}</li>)}
         </ul>
         <div className="border-t border-line pt-3">
-          <h3 className="font-semibold">{t('Інструменти й навички')}</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-2">
             {techCards.filter(({ learning }) => !learning).flatMap(({ skills }) => skills).map((skill) => (
               <li key={skill} className="rounded-md bg-topic px-2 py-1">{t(skill)}</li>
             ))}

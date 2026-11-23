@@ -1,73 +1,85 @@
 import { CircleDot, GitCommitHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '../data/localization'
-import { updates, type UpdateCategory } from '../data/updates'
+import { updates } from '../data/updates'
 import { SectionTitle } from './SectionTitle'
-
-const categories = [
-  { value: 'all', label: 'Усе' },
-  { value: 'working', label: 'У роботі' },
-  { value: 'news', label: 'Що нового' },
-] as const
 
 const categoryLabels = {
   working: 'У роботі',
   news: 'Що нового',
 }
 
+const filters = ['all', 'working', 'news'] as const
+
 const sortedUpdates = [...updates].sort((first, second) => second.date.localeCompare(first.date))
 
-export function Updates() {
+export function Updates({ standalone = false }: { standalone?: boolean }) {
   const { language, t } = useLanguage()
-  const [filter, setFilter] = useState<'all' | UpdateCategory>('all')
+  const [filter, setFilter] = useState<(typeof filters)[number]>('all')
   const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' })
-  const visibleUpdates = sortedUpdates.filter(({ category }) => filter === 'all' || category === filter)
+  const entries = standalone && filter !== 'all'
+    ? sortedUpdates.filter(({ category }) => category === filter)
+    : sortedUpdates
+  const title = t('Оновлення')
+  const description = t('Над чим працюю та що змінилося в моїх проєктах.')
 
   return (
-    <section id="updates" tabIndex={-1} className="relative">
-      <span id="experience" className="absolute top-0" tabIndex={-1} />
-      <SectionTitle title={t('Оновлення')} description={t('Над чим працюю та що змінилося в моїх проєктах.')} />
-      <div role="group" aria-label={t('Фільтр оновлень')} className="mt-4 flex flex-wrap gap-2 border-b border-line pb-3 print:hidden">
-        {categories.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            className="cv-button aria-pressed:border-accent aria-pressed:bg-topic"
-            onClick={() => setFilter(value)}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </div>
-      <p role="status" className={visibleUpdates.length ? 'sr-only' : 'py-5 text-sm text-muted'}>
-        {visibleUpdates.length
-          ? `${t('Записів')}: ${visibleUpdates.length}`
-          : t('У цій категорії ще немає записів.')}
+    <section id={standalone ? 'updates' : undefined} tabIndex={standalone ? -1 : undefined}>
+      {standalone ? (
+        <header className="border-b border-line">
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <p className="mt-2 text-sm text-muted">{description}</p>
+          <div role="group" aria-label={t('Фільтр оновлень')} className="mt-3 flex flex-wrap gap-x-4 gap-y-1 print:hidden">
+            {filters.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                className="cursor-pointer py-1 text-sm text-link hover:text-ink aria-pressed:font-semibold aria-pressed:text-ink"
+                onClick={() => setFilter(value)}
+              >
+                {t(value === 'all' ? 'Усе' : categoryLabels[value])}
+              </button>
+            ))}
+          </div>
+        </header>
+      ) : (
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <SectionTitle title={title} description={description} />
+          <a href="#updates" className="text-sm text-link hover:underline print:hidden">{t('Усі оновлення')}</a>
+        </div>
+      )}
+      <p role="status" className={entries.length ? 'sr-only' : 'mt-4 text-sm text-muted'}>
+        {entries.length
+          ? `${t('Записів')}: ${entries.length}`
+          : t(filter === 'all' ? 'Оновлень поки немає.' : 'У цій категорії ще немає записів.')}
       </p>
-      <ol className="relative mt-4 space-y-4 before:absolute before:inset-y-3 before:left-3 before:w-px before:bg-line">
-        {visibleUpdates.map(({ id, date, category, text, href }) => {
+      <ol role="list" className="mt-5">
+        {entries.map(({ id, date, category, text, href }) => {
           const { title, description, details, linkLabel } = text[language]
           const Icon = category === 'working' ? CircleDot : GitCommitHorizontal
           return (
-            <li key={id} className="relative flex items-start gap-3 print:break-inside-avoid">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-topic text-accent">
-                <Icon size={15} aria-hidden="true" />
+            <li
+              key={id}
+              className="relative grid grid-cols-[1.375rem_minmax(0,1fr)] gap-x-2.5 pb-5 before:absolute before:inset-y-0 before:left-[0.65625rem] before:w-px before:bg-line first:before:top-3 last:pb-0 last:before:bottom-auto last:before:h-3 only:before:hidden print:break-inside-avoid"
+            >
+              <span className="relative grid size-[1.375rem] place-items-center rounded-full bg-topic text-muted">
+                <Icon size={14} aria-hidden="true" />
               </span>
-              <article className="min-w-0 flex-1 pb-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <h3 className="text-sm font-semibold">{title}</h3>
-                  <time dateTime={date} className="shrink-0 text-xs text-muted">{dateFormat.format(new Date(date))}</time>
+              <article className="grid min-w-0 gap-x-5 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
+                <h3 className="text-sm font-semibold">{title}</h3>
+                <time dateTime={date} className="text-xs text-muted sm:text-right">{dateFormat.format(new Date(date))}</time>
+                <div className="space-y-1 sm:col-start-1">
+                  <p className="text-sm leading-relaxed text-muted">{description}</p>
+                  <p className="text-xs text-muted">{t(categoryLabels[category])}</p>
+                  {details && (
+                    <details className="text-sm">
+                      <summary className="w-fit cursor-pointer text-link hover:underline">{t('Докладніше')}</summary>
+                      <p className="mt-1 text-muted">{details}</p>
+                    </details>
+                  )}
+                  {href && <a href={href} className="inline-block text-sm text-link hover:underline">{linkLabel ?? t('Відкрити посилання')}</a>}
                 </div>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
-                <p className="mt-1 text-xs font-medium text-muted">{t(categoryLabels[category])}</p>
-                {details && (
-                  <details className="mt-2 text-sm">
-                    <summary className="w-fit cursor-pointer text-link hover:underline">{t('Докладніше')}</summary>
-                    <p className="mt-1 text-muted">{details}</p>
-                  </details>
-                )}
-                {href && <a href={href} className="mt-2 inline-block text-sm text-link hover:underline">{linkLabel ?? t('Відкрити посилання')}</a>}
               </article>
             </li>
           )

@@ -7,7 +7,7 @@ type UpdateText = {
   linkLabel?: string
 }
 
-export type UpdateCategory = 'working' | 'news'
+type UpdateCategory = 'working' | 'news'
 
 type PortfolioUpdate = {
   id: string
