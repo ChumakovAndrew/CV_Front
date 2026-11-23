@@ -1,54 +1,52 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-canvas: #0d1117;
-  --color-panel: #161b22;
-  --color-line: #30363d;
-  --color-ink: #e6edf3;
-  --color-muted: #8b949e;
-  --color-link: #58a6ff;
-  --color-header: #010409;
-  --color-control-hover: #30363d;
-  --color-success: #3fb950;
-  --color-primary: #238636;
-  --color-primary-hover: #2ea043;
-  --color-topic: #388bfd26;
+  --color-canvas: #202124;
+  --color-panel: #292a2d;
+  --color-line: #45464a;
+  --color-ink: #f5f5f6;
+  --color-muted: #c1c2c6;
+  --color-link: #a9c9ff;
+  --color-header: #19191c;
+  --color-control-hover: #38393d;
+  --color-success: #75d1a2;
+  --color-primary: #2855a7;
+  --color-primary-hover: #22498e;
+  --color-topic: #35353b;
+  --color-skill: #553224;
+  --color-skill-ink: #ffca9f;
+  --color-brand: #a33c24;
 }
 
 :root {
   color-scheme: dark;
-  background: var(--color-canvas);
+  background: var(--color-header);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
   --color-canvas: #ffffff;
-  --color-panel: #f6f8fa;
-  --color-line: #d0d7de;
-  --color-ink: #24292f;
-  --color-muted: #57606a;
-  --color-link: #0969da;
-  --color-header: #f6f8fa;
-  --color-control-hover: #eaeef2;
-  --color-success: #1a7f37;
-  --color-primary: #1f883d;
-  --color-primary-hover: #1a7f37;
-  --color-topic: #ddf4ff;
+  --color-panel: #f7f7f8;
+  --color-line: #dcdcde;
+  --color-ink: #252529;
+  --color-muted: #5d5e64;
+  --color-link: #174c99;
+  --color-header: #ececef;
+  --color-control-hover: #e1e1e4;
+  --color-success: #216b49;
+  --color-topic: #eeeef1;
+  --color-skill: #fff0d9;
+  --color-skill-ink: #73380f;
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+@layer components {
+  .cv-button {
+    @apply inline-flex min-h-9 items-center gap-2 rounded-md border border-line bg-canvas px-3 text-sm font-medium text-ink hover:bg-control-hover;
+  }
 }
 
 :focus-visible {
   outline: 2px solid var(--color-link);
   outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }

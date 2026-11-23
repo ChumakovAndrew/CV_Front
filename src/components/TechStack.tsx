@@ -1,51 +1,24 @@
-import { motion } from 'framer-motion'
 import { techCards } from '../data/portfolioData'
-import { Reveal, Stagger, StaggerItem } from './Reveal'
 import { SectionTitle } from './SectionTitle'
 
 export function TechStack() {
   return (
-    <section id="skills" className="px-4 py-7 md:px-8 md:py-10">
-      <div className="mx-auto w-full max-w-6xl">
-        <Reveal>
-          <SectionTitle
-            overline="Toolkit"
-            title="Tech Stack"
-            description="Core frontend technologies, current learning focus, and supporting tools I use in everyday projects."
-          />
-        </Reveal>
-
-        <Stagger className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {techCards.map((card) => {
-            const Icon = card.icon
-            return (
-              <StaggerItem key={card.title}>
-                <motion.article
-                  whileHover={{ y: -6 }}
-                  className="rounded-lg border border-line bg-panel p-5"
-                >
-
-                  <div className="relative">
-                    <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-md border border-line bg-topic text-link">
-                      <Icon size={18} />
-                    </div>
-                    <h3 className="text-xl font-medium text-ink">{card.title}</h3>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {card.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-md border border-line bg-panel px-3 py-1.5 text-xs font-medium text-muted"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </motion.article>
-              </StaggerItem>
-            )
-          })}
-        </Stagger>
+    <section id="skills" tabIndex={-1} className="space-y-3">
+      <SectionTitle title="Tech Stack" />
+      <div className="grid gap-1 sm:grid-cols-3">
+        {techCards.map(({ title, icon: Icon, skills }) => (
+          <div key={title} className="rounded-md bg-panel p-3">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <Icon size={17} aria-hidden="true" className="text-link" />
+              {title}
+            </h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {skills.map((skill) => (
+                <li key={skill} className="rounded-sm bg-skill px-2 py-0.5 text-sm text-skill-ink">{skill}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
     </section>
   )

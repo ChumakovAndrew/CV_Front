@@ -1,6 +1,7 @@
 import {
   BriefcaseBusiness,
   Code2,
+  FolderGit2,
   Layers3,
   Mail,
   Rocket,
@@ -9,13 +10,11 @@ import {
 } from 'lucide-react'
 
 export const navLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'About', href: '#about', icon: UserRound },
+  { label: 'Skills', href: '#skills', icon: Code2 },
+  { label: 'Projects', href: '#projects', icon: FolderGit2 },
+  { label: 'Contact', href: '#contact', icon: Mail },
 ]
-
-export const heroBadges = ['React', 'JavaScript', 'TypeScript', 'CSS / SCSS', 'Git']
 
 export const aboutHighlights = [
   'Focused on React UI Development',
