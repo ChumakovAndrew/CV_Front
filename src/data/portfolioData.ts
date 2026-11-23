@@ -7,42 +7,68 @@ import {
   Rocket,
   Send,
   UserRound,
+  GitCommitHorizontal,
 } from 'lucide-react'
 
 export const navLinks = [
-  { label: 'About', href: '#about', icon: UserRound },
-  { label: 'Skills', href: '#skills', icon: Code2 },
-  { label: 'Projects', href: '#projects', icon: FolderGit2 },
-  { label: 'Contact', href: '#contact', icon: Mail },
+  { label: 'Досвід', href: '#experience', icon: GitCommitHorizontal },
+  { label: 'Проєкти', href: '#projects', icon: FolderGit2 },
+  { label: 'Навички', href: '#skills', icon: Code2 },
+  { label: 'Інформація', href: '#about', icon: UserRound },
+  { label: 'Контакти', href: '#contact', icon: Mail },
+]
+
+export const portfolioMilestones = [
+  {
+    revision: 'd424e69',
+    date: '2026-11-23',
+    title: 'Профіль у стилі GitLab',
+    description: 'Перебудував макет із бічною навігацією та окремою прокруткою панелі вмісту.',
+  },
+  {
+    revision: 'f3d948b',
+    date: '2026-11-23',
+    title: 'Світла й темна теми',
+    description: 'Додав перемикач тем із підтримкою системних налаштувань і збереженням вибору після перезавантаження.',
+  },
+  {
+    revision: '83afe71',
+    date: '2026-11-23',
+    title: 'Запуск портфоліо',
+    description: 'Створив портфоліо на React і TypeScript із розділами проєктів, навичок і контактів.',
+  },
 ]
 
 export const aboutHighlights = [
-  'Focused on React UI Development',
-  'Learning TypeScript and advanced frontend patterns',
-  'Building pet projects to improve skills',
-  'Open to junior frontend opportunities',
+  'Розробляю інтерфейси на React',
+  'Вивчаю TypeScript і поглиблюю знання архітектури фронтенду',
+  'Розвиваю навички на власних проєктах',
+  'Розглядаю вакансії фронтенд-розробника початкового рівня',
 ]
 
 export const metadata = [
-  { title: 'Location', value: 'Kyiv' },
-  { title: 'Country', value: 'Ukraine' },
-  { title: 'Availability', value: 'Open to Work' },
-  { title: 'Employment', value: 'Full-time / Freelance' },
+  { title: 'Місто', value: 'Київ' },
+  { title: 'Країна', value: 'Україна' },
+  { title: 'Статус', value: 'Відкритий до пропозицій' },
+  { title: 'Формат роботи', value: 'Повна зайнятість / фриланс' },
 ]
 
 export const techCards = [
   {
-    title: 'Core',
+    learning: false,
+    title: 'Основні технології',
     icon: Code2,
     skills: ['HTML / CSS', 'JavaScript', 'React', 'Git'],
   },
   {
-    title: 'Currently Improving',
+    learning: true,
+    title: 'Поглиблюю знання',
     icon: Rocket,
-    skills: ['TypeScript', 'Redux', 'Responsive Design', 'API Integration'],
+    skills: ['TypeScript', 'Redux', 'Адаптивний дизайн', 'Інтеграція API'],
   },
   {
-    title: 'Familiar With',
+    learning: false,
+    title: 'Знайомий із',
     icon: Layers3,
     skills: ['SCSS', 'Bootstrap', 'Vite', 'Figma'],
   },
@@ -52,7 +78,7 @@ export const projects = [
   {
     title: 'MicroCycle Tracker',
     description:
-      'Task and habit tracking dashboard with a focused UI for daily routines and measurable progress.',
+      'Панель для відстеження завдань і звичок, планування щоденних справ та оцінки прогресу.',
     stack: ['React', 'TypeScript', 'Tailwind'],
     image: '/project-microcycle.svg',
     demoUrl: '#',
@@ -61,7 +87,7 @@ export const projects = [
   {
     title: 'DevBlog Hub',
     description:
-      'Developer-focused content platform prototype with article previews, tag filters, and clean reading layout.',
+      'Прототип платформи для розробників із попереднім переглядом статей, фільтрами за тегами та зручним режимом читання.',
     stack: ['React', 'Vite', 'REST API'],
     image: '/project-devblog.svg',
     demoUrl: '#',
@@ -70,8 +96,8 @@ export const projects = [
   {
     title: 'Spotify Stats',
     description:
-      'Music analytics interface visualizing listening history and top artists with polished card-driven components.',
-    stack: ['React', 'Chart UI', 'SCSS'],
+      'Інтерфейс музичної аналітики з історією прослуховувань і найпопулярнішими виконавцями у вигляді карток.',
+    stack: ['React', 'Інтерфейси для графіків', 'SCSS'],
     image: '/project-spotify.svg',
     demoUrl: '#',
     githubUrl: '#',
@@ -80,7 +106,7 @@ export const projects = [
 
 export const contactLinks = [
   {
-    label: 'Email',
+    label: 'Електронна пошта',
     value: 'andrew.chumakov.dev@gmail.com',
     href: 'mailto:andrew.chumakov.dev@gmail.com',
     icon: Mail,
@@ -93,7 +119,7 @@ export const contactLinks = [
   },
   {
     label: 'LinkedIn',
-    value: 'Andrew Chumakov',
+    value: 'Андрій Чумаков',
     href: 'https://www.linkedin.com/',
     icon: BriefcaseBusiness,
   },

@@ -1,33 +1,41 @@
-import { FolderGit2 } from 'lucide-react'
+import { useLanguage } from '../data/localization'
+import { FileText, FolderGit2 } from 'lucide-react'
 import { projects } from '../data/portfolioData'
 import { SectionTitle } from './SectionTitle'
 
 export function Projects() {
+  const { t } = useLanguage()
   return (
     <section id="projects" tabIndex={-1}>
-      <SectionTitle
-        title="Featured Projects"
-        description="Selected practice projects focused on interface quality, component systems, and practical frontend architecture."
-      />
-      <ul className="relative mt-4 space-y-5 before:absolute before:inset-y-3 before:left-3 before:w-px before:bg-line">
-        {projects.map((project) => (
-          <li key={project.title} className="relative flex items-start gap-3">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-topic text-muted">
-              <FolderGit2 size={14} aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h3 className="font-semibold">{project.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{project.description}</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {project.stack.map((item) => (
-                  <li key={item} className="rounded-full bg-topic px-2.5 py-0.5 text-sm">{item}</li>
-                ))}
-              </ul>
-              <div className="mt-3 flex flex-wrap gap-4 text-sm font-medium text-link">
-                <a href={project.demoUrl} className="hover:underline" aria-label={`Live demo for ${project.title}`}>Live Demo</a>
-                <a href={project.githubUrl} className="hover:underline" aria-label={`${project.title} on GitHub`}>GitHub</a>
+      <SectionTitle title={t('Вибрані проєкти')} />
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        {projects.map(({ title, description, stack, demoUrl, githubUrl }) => (
+          <li key={title} className="overflow-hidden rounded-lg border border-line print:break-inside-avoid">
+            <article>
+              <div className="flex items-center gap-2 border-b border-line bg-panel p-3">
+                <FolderGit2 size={17} aria-hidden="true" className="shrink-0 text-accent" />
+                <h3 className="font-semibold">{t(title)}</h3>
               </div>
-            </div>
+              <div className="space-y-3 p-3">
+                <div>
+                  <h4 className="flex items-center gap-1.5 font-mono text-xs font-medium text-muted">
+                    <FileText size={14} aria-hidden="true" /> README
+                  </h4>
+                  <p className="mt-1 text-sm leading-relaxed">{t(description)}</p>
+                </div>
+                <ul className="flex flex-wrap gap-2">
+                  {stack.map((item) => (
+                    <li key={item} className="rounded-md bg-skill px-2 py-0.5 text-sm text-skill-ink">{t(item)}</li>
+                  ))}
+                </ul>
+                {(demoUrl !== '#' || githubUrl !== '#') && (
+                  <div className="flex flex-wrap gap-3 text-sm text-link">
+                    {demoUrl !== '#' && <a href={demoUrl} className="hover:underline">{t('Демо')}</a>}
+                    {githubUrl !== '#' && <a href={githubUrl} className="hover:underline">{t('Вихідний код')}</a>}
+                  </div>
+                )}
+              </div>
+            </article>
           </li>
         ))}
       </ul>
