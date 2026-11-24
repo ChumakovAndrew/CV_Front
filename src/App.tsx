@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
 import { Blog } from './components/Blog'
@@ -7,6 +7,8 @@ import { Updates } from './components/Updates'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { Projects } from './components/Projects'
+
+const AdminPage = lazy(() => import('./components/admin/AdminPage'))
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => {
@@ -22,7 +24,7 @@ function App() {
   const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
   const blogSlug = locationHash.startsWith('#blog/') ? locationHash.slice('#blog/'.length) || undefined : undefined
   const activeSection = locationHash === '#experience' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
-  const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog' } as const
+  const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog', '#admin': 'admin' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
   const article = blogArticles.find(({ slug }) => encodeURIComponent(slug) === blogSlug)
 
@@ -50,6 +52,7 @@ function App() {
     }
     document.title = page === 'profile'
       ? `${name} | ${translate(language, 'Фронтенд-розробник')}`
+      : page === 'admin' ? `Керування портфоліо | ${name}`
       : `${(article && getArticleText(article, language).text.title) ?? translate(language, pageTitles[page])} | ${name}`
   }, [article, blogSlug, language, page])
 
@@ -73,6 +76,7 @@ function App() {
         >
           {page !== 'profile' ? (
             <div className="mx-auto max-w-[69rem] px-4 py-6 sm:px-6">
+              {page === 'admin' && <Suspense fallback={<p role="status">Завантаження…</p>}><AdminPage /></Suspense>}
               {page === 'updates' && <Updates standalone />}
               {page === 'projects' && <Projects standalone />}
               {page === 'about' && <About standalone />}
