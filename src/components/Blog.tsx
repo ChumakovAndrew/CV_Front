@@ -30,7 +30,7 @@ export function Blog(props: BlogProps) {
       </header>
       {status !== 'ready' && <PublicContentStatus status={status} />}
       {article && (
-        <article lang={article.contentLocale} className="blog-markdown max-w-3xl">
+        <article lang={article.contentLocale} className="blog-markdown">
           <ContentMarkdown>{article.markdown}</ContentMarkdown>
         </article>
       )}

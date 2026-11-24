@@ -178,7 +178,7 @@
   }
 
   .blog-markdown img {
-    @apply h-auto max-w-full;
+    @apply inline-block h-auto max-w-full align-middle;
   }
 
   .blog-markdown table {
