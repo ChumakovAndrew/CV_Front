@@ -1,14 +1,14 @@
 import type { Language } from './localization'
 
 export type AboutDocument = { markdown: string; contentLocale: Language }
-export type ArticleSummary = {
+export type ArticleTranslation = { title: string; summary: string; markdown: string; isPlaceholder?: boolean }
+export type ArticleSummary = Omit<ArticleTranslation, 'markdown'> & {
   slug: string
   date: string
-  title: string
-  summary: string
   contentLocale: Language
 }
-export type Article = ArticleSummary & { markdown: string }
+export type Article = ArticleSummary & Pick<ArticleTranslation, 'markdown'>
+export type CreatedArticle = { slug: string; date: string; translations: Record<Language, ArticleTranslation> }
 export type UpdateTranslation = {
   title: string
   description: string

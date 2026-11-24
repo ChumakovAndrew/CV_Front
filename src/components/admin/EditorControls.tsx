@@ -23,19 +23,19 @@ export function LocaleField({ value, onChange }: { value: Language; onChange: (l
   )
 }
 
-export function MarkdownField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function MarkdownField({ value, onChange, required = true }: { value: string; onChange: (value: string) => void; required?: boolean }) {
   return (
     <Field label="Markdown">
-      <textarea className={`${fieldClass} min-h-64 font-mono`} required value={value} onChange={(event) => onChange(event.target.value)} />
+      <textarea className={`${fieldClass} min-h-64 font-mono`} required={required} value={value} onChange={(event) => onChange(event.target.value)} />
     </Field>
   )
 }
 
-export function Feedback({ pending, error, status }: { pending: boolean; error: string; status: string }) {
+export function Feedback({ pending, error, status, pendingLabel = 'Виконується запит…' }: { pending: boolean; error: string; status: string; pendingLabel?: string }) {
   return (
     <>
       {error && <p role="alert" className="rounded-md border border-line p-3 text-sm">{error}</p>}
-      <p role="status" className="text-sm text-muted">{pending ? 'Виконується запит…' : status}</p>
+      <p role="status" className="text-sm text-muted">{pending ? pendingLabel : status}</p>
     </>
   )
 }

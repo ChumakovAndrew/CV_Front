@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { useLanguage } from '../data/localization'
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Modal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const { t } = useLanguage()
@@ -20,15 +20,17 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         event.preventDefault()
         onClose()
       }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border border-line bg-panel p-5 text-ink shadow-xl backdrop:bg-black/60"
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${wide ? 'max-w-5xl' : 'max-w-2xl'} flex-col overflow-hidden rounded-xl border border-line bg-panel text-ink open:flex shadow-xl backdrop:bg-black/60`}
     >
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3">
         <h2 id={titleId} className="text-xl font-semibold">{title}</h2>
         <button type="button" autoFocus className="cv-button size-8 justify-center p-0" aria-label={t('Закрити')} onClick={onClose}>
           <X size={18} aria-hidden="true" />
         </button>
       </div>
-      {children}
+      <div className="cv-content min-h-0 overflow-y-auto overscroll-contain p-5 focus-visible:-outline-offset-2" tabIndex={0}>
+        {children}
+      </div>
     </dialog>
   )
 }

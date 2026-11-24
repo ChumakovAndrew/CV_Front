@@ -41,7 +41,7 @@ export function Blog(props: BlogProps & BlogActions) {
       </header>
       {status !== 'ready' && <PublicContentStatus status={status} />}
       {article && (
-        article.contentLocale === language ? (
+        article.contentLocale === language && !article.isPlaceholder ? (
           <article lang={article.contentLocale} className="blog-markdown">
             <ContentMarkdown>{article.markdown}</ContentMarkdown>
           </article>
@@ -49,14 +49,14 @@ export function Blog(props: BlogProps & BlogActions) {
       )}
       {!props.articleRequested && status === 'ready' && (entries.length ? (
         <ul role="list" className="max-w-3xl divide-y divide-line">
-          {entries.map(({ slug, title, date, summary, contentLocale }) => (
+          {entries.map(({ slug, title, date, summary, contentLocale, isPlaceholder }) => (
             <li key={slug} className="space-y-1 py-4 first:pt-0">
               <h2 lang={contentLocale} className="font-semibold">
                 <a href={`#blog/${encodeURIComponent(slug)}`} className="text-link hover:underline">{title}</a>
               </h2>
               <time dateTime={date} className="block text-xs text-muted">{dateFormat.format(new Date(date))}</time>
               <p className="text-sm text-muted">
-                {contentLocale === language ? summary : translationPending}
+                {contentLocale === language && !isPlaceholder ? summary : translationPending}
               </p>
             </li>
           ))}

@@ -72,7 +72,7 @@ export function BlogOwnerControls({ article, write, onChange }: {
       </div>
       <Feedback {...action} />
       {editorLocale && (
-        <Modal title={`${t(editorLabel)} (${editorLocale.toUpperCase()})`} onClose={() => setEditorLocale(null)}>
+        <Modal wide title={article ? `${t(editorLabel)} (${editorLocale.toUpperCase()})` : t(editorLabel)} onClose={() => setEditorLocale(null)}>
           <ArticleEditor article={article} locale={editorLocale} write={write} onSave={(saved) => {
             setEditorLocale(null)
             onChange(saved)

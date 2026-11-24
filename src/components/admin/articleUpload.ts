@@ -12,18 +12,25 @@ export async function readArticleFile(file: File) {
   if (!/\.md$/i.test(file.name)) throw new Error('Виберіть файл .md.')
   if (file.size > markdownLimit) throw new Error('Розмір Markdown перевищує 256 КіБ.')
 
-  const source = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+  let source: string
+  try {
+    source = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+  } catch {
+    throw new Error('Не вдалося прочитати файл. Перевірте кодування UTF-8.')
+  }
   const match = frontmatter.exec(source)
   let markdown = source
   let metadata: { title?: unknown; summary?: unknown } | null = null
   if (match?.index === 0) {
-    const document = parseDocument(match[1])
-    if (document.errors.length || document.warnings.length) throw new Error('Перевірте YAML-шапку файла.')
-    metadata = document.toJS({ maxAliasCount: 0 })
+    try {
+      const document = parseDocument(match[1])
+      if (document.errors.length || document.warnings.length) throw new Error()
+      metadata = document.toJS({ maxAliasCount: 0 })
+    } catch {
+      throw new Error('Перевірте YAML-шапку файла.')
+    }
     markdown = source.slice(match[0].length)
   }
-  if (!markdown.trim()) throw new Error('Файл має містити текст статті.')
-
   const nodes = parser.parse(markdown).children
   const heading = nodes.find(node => node.type === 'heading' && node.depth === 1)
   const firstParagraph = nodes
