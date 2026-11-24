@@ -30,7 +30,8 @@ export function BlogEditor({ write, locale, slug, initial, onSave }: {
   const tabsId = useId()
   const action = useAction()
   const { t } = useLanguage()
-  const activeLocales: Language[] = slug ? [locale] : ['uk', 'en']
+  const otherLocale = locale === 'uk' ? 'en' : 'uk'
+  const activeLocales: Language[] = slug ? [locale] : [locale, otherLocale]
   const canSave = activeLocales.every(language => drafts[language].title.trim())
 
   function updateDraft(language: Language, fields: Partial<Draft>) {
@@ -77,7 +78,7 @@ export function BlogEditor({ write, locale, slug, initial, onSave }: {
                   onKeyDown={(event) => {
                     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
                     event.preventDefault()
-                    const next = event.key === 'Home' ? 'uk' : event.key === 'End' ? 'en' : language === 'uk' ? 'en' : 'uk'
+                    const next = event.key === 'Home' ? locale : event.key === 'End' ? otherLocale : language === 'uk' ? 'en' : 'uk'
                     setActiveLocale(next)
                     document.getElementById(`${tabsId}-tab-${next}`)?.focus()
                   }}
