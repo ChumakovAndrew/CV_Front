@@ -3,6 +3,9 @@ import { isLanguage, LanguageContext, translate, type Language } from './data/lo
 import { About } from './components/About'
 import { Blog } from './components/Blog'
 import { readOptional, type Article } from './data/api'
+import { useOwnerSession } from './data/useOwnerSession'
+import { LoginForm } from './components/admin/LoginForm'
+import { Modal } from './components/Modal'
 import { useApiContent } from './data/useApiContent'
 import { Updates } from './components/Updates'
 import { Hero } from './components/Hero'
@@ -30,6 +33,8 @@ function App() {
     }
     return 'uk'
   })
+  const owner = useOwnerSession()
+  const [blogRevision, setBlogRevision] = useState(0)
   const [locationHash, setLocationHash] = useState(() => window.location.hash)
   const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
   const blogSlug = locationHash.startsWith('#blog/') ? locationHash.slice('#blog/'.length) || undefined : undefined
@@ -37,7 +42,7 @@ function App() {
   const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog', '#admin': 'admin' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
   const slug = blogSlug && articleSlug(blogSlug)
-  const articleResult = useApiContent<Article>(slug ? `/blog/articles/${slug}?locale=${language}` : null, readOptional)
+  const articleResult = useApiContent<Article>(slug ? `/blog/articles/${slug}?locale=${language}` : null, readOptional, blogRevision)
   const articleStatus = blogSlug && !slug ? 'ready' : articleResult.status
   const article = articleResult.status === 'ready' ? articleResult.data : null
 
@@ -78,10 +83,25 @@ function App() {
     }
   }
 
+  const blogActions = {
+    revision: blogRevision,
+    write: owner.writeContent,
+    onArticleChange: (saved: Article | null) => {
+      if (saved) changeLanguage(saved.contentLocale)
+      window.location.hash = saved ? `blog/${encodeURIComponent(saved.slug)}` : 'blog'
+      setBlogRevision((revision) => revision + 1)
+    },
+  }
+
   return (
     <LanguageContext.Provider value={language}>
       <div className="cv-shell flex h-dvh flex-col overflow-hidden bg-header text-ink">
-        <Navbar activeSection={activeSection} onLanguageChange={changeLanguage} />
+        <Navbar activeSection={activeSection} onLanguageChange={changeLanguage} signedIn={Boolean(owner.writeContent)} onOwnerAction={owner.writeContent ? owner.signOut : owner.openLogin} />
+        {owner.loginOpen && (
+          <Modal title={translate(language, 'Вхід власника')} onClose={owner.signOut}>
+            <div lang="uk"><LoginForm expired={owner.expired} onLogin={owner.signIn} /></div>
+          </Modal>
+        )}
         <main
           key={page}
           tabIndex={0}
@@ -89,13 +109,13 @@ function App() {
         >
           {page !== 'profile' ? (
             <div className="mx-auto max-w-[69rem] px-4 py-6 sm:px-6">
-              {page === 'admin' && <Suspense fallback={<p role="status">Завантаження…</p>}><AdminPage /></Suspense>}
+              {page === 'admin' && <Suspense fallback={<p role="status">Завантаження…</p>}><AdminPage write={owner.writeContent} onLogin={owner.openLogin} /></Suspense>}
               {page === 'updates' && <Updates standalone />}
               {page === 'projects' && <Projects standalone />}
               {page === 'about' && <About standalone />}
               {page === 'blog' && (blogSlug
-                ? <Blog article={article} status={articleStatus} articleRequested />
-                : <Blog articleRequested={false} />)}
+                ? <Blog {...blogActions} article={article} status={articleStatus} articleRequested />
+                : <Blog {...blogActions} articleRequested={false} />)}
             </div>
           ) : (
             <>

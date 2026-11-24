@@ -1,6 +1,7 @@
-import type { Article, ArticleSummary } from '../data/api'
+import { read, type Article, type ArticleSummary, type WriteContent } from '../data/api'
 import { useLanguage } from '../data/localization'
 import { useApiContent } from '../data/useApiContent'
+import { BlogOwnerControls } from './BlogOwnerControls'
 import { ContentMarkdown } from './ContentMarkdown'
 import { PublicContentStatus } from './PublicContentStatus'
 
@@ -8,9 +9,15 @@ type BlogProps =
   | { articleRequested: true; article: Article | null; status: 'loading' | 'error' | 'ready' }
   | { articleRequested: false }
 
-export function Blog(props: BlogProps) {
+type BlogActions = {
+  revision: number
+  write?: WriteContent
+  onArticleChange: (article: Article | null) => void
+}
+
+export function Blog(props: BlogProps & BlogActions) {
   const { language, t } = useLanguage()
-  const list = useApiContent<{ items: ArticleSummary[] }>(props.articleRequested ? null : `/blog/articles?locale=${language}`)
+  const list = useApiContent<{ items: ArticleSummary[] }>(props.articleRequested ? null : `/blog/articles?locale=${language}`, read, props.revision)
   const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' })
   const article = props.articleRequested ? props.article : null
   const status = props.articleRequested ? props.status : list.status
@@ -26,6 +33,9 @@ export function Blog(props: BlogProps) {
           <time dateTime={article.date} className="block text-sm text-muted">
             {dateFormat.format(new Date(article.date))}
           </time>
+        )}
+        {props.write && (!props.articleRequested || article) && (
+          <BlogOwnerControls key={article?.slug} article={article} write={props.write} onChange={props.onArticleChange} />
         )}
       </header>
       {status !== 'ready' && <PublicContentStatus status={status} />}

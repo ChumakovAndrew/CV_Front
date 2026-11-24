@@ -74,9 +74,10 @@ export async function readOptional<T>(path: string, signal?: AbortSignal): Promi
   }
 }
 
-export async function login(password: string): Promise<string> {
+export async function login(password: string, signal?: AbortSignal): Promise<string> {
   const response = await request('/auth/login', {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),
   })

@@ -9,11 +9,13 @@ const sections = [
 ]
 
 type NavbarProps = {
+  signedIn: boolean
+  onOwnerAction: () => void
   activeSection: string
   onLanguageChange: (language: Language) => void
 }
 
-export function Navbar({ activeSection, onLanguageChange }: NavbarProps) {
+export function Navbar({ activeSection, onLanguageChange, signedIn, onOwnerAction }: NavbarProps) {
   const { language, t } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState(() =>
@@ -50,6 +52,9 @@ export function Navbar({ activeSection, onLanguageChange }: NavbarProps) {
       </a>
       <div className="flex h-12 items-center justify-end px-3">
         <div className="flex items-center gap-1">
+          <button type="button" className="cv-button min-h-8 px-2 text-sm" onClick={onOwnerAction}>
+            {t(signedIn ? 'Вийти' : 'Увійти')}
+          </button>
           <button
             type="button"
             onClick={() => onLanguageChange(language === 'uk' ? 'en' : 'uk')}
