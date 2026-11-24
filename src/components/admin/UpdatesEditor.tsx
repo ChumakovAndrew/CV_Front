@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { read, write, type Update, type UpdateFields, type UpdateTranslation } from '../../data/api'
+import { read, type WriteContent, type Update, type UpdateFields, type UpdateTranslation } from '../../data/api'
 import { Feedback, Field } from './EditorControls'
 import { buttonClass, fieldClass, saveClass, useAction } from './editorState'
 
@@ -26,7 +26,7 @@ function cleanTranslation({ title, description, details, linkLabel }: UpdateTran
   }
 }
 
-export function UpdatesEditor({ token }: { token: string }) {
+export function UpdatesEditor({ write }: { write: WriteContent }) {
   const [items, setItems] = useState<Update[] | null>(null)
   const [selected, setSelected] = useState<Update | null>(null)
   const [draft, setDraft] = useState<UpdateFields>(emptyDraft)
@@ -68,9 +68,9 @@ export function UpdatesEditor({ token }: { token: string }) {
           })) patch.text = text
           if (href !== (selected.href ?? null)) patch.href = href
           if (Object.keys(patch).length === 0) return
-          await write(`/updates/${encodeURIComponent(selected.id)}`, 'PATCH', token, patch)
+          await write(`/updates/${encodeURIComponent(selected.id)}`, 'PATCH', patch)
         } else {
-          await write('/updates', 'POST', token, { ...fields, ...(href && { href }) })
+          await write('/updates', 'POST', { ...fields, ...(href && { href }) })
         }
         select(null)
         await refreshAfterWrite()
@@ -134,7 +134,7 @@ export function UpdatesEditor({ token }: { token: string }) {
           {selected && <button className={buttonClass} type="button" onClick={() => {
             if (!window.confirm(`Видалити запис «${selected.text.uk.title}»?`)) return
             void action.run(async () => {
-              await write(`/updates/${encodeURIComponent(selected.id)}`, 'DELETE', token)
+              await write(`/updates/${encodeURIComponent(selected.id)}`, 'DELETE')
               select(null)
               await refreshAfterWrite()
             }, 'Запис видалено.')

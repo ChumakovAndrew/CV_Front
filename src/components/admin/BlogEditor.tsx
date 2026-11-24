@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { stringify } from 'yaml'
 import type { Language } from '../../data/localization'
-import { read, readOptional, write, type Article, type ArticleSummary } from '../../data/api'
+import { read, readOptional, type WriteContent, type Article, type ArticleSummary } from '../../data/api'
 import { Feedback, Field, LocaleField, MarkdownField } from './EditorControls'
 import { buttonClass, fieldClass, saveClass, useAction } from './editorState'
 
 const emptyDraft = { title: '', summary: '', date: '', markdown: '' }
 
-export function BlogEditor({ token }: { token: string }) {
+export function BlogEditor({ write }: { write: WriteContent }) {
   const [articles, setArticles] = useState<ArticleSummary[] | null>(null)
   const [locale, setLocale] = useState<Language>('uk')
   const [slug, setSlug] = useState('')
@@ -42,7 +42,7 @@ export function BlogEditor({ token }: { token: string }) {
       void action.run(async () => {
         const date = savedDate || draft.date
         const frontmatter = stringify({ title: draft.title, summary: draft.summary, date })
-        await write(`${articlePath}/${locale}`, 'PUT', token, `---\n${frontmatter}---\n${draft.markdown}`)
+        await write(`${articlePath}/${locale}`, 'PUT', `---\n${frontmatter}---\n${draft.markdown}`)
         setSavedDate(date)
         setNotice('')
       }, 'Статтю збережено.')

@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { Language } from '../../data/localization'
-import { readOptional, write, type AboutDocument } from '../../data/api'
+import { readOptional, type WriteContent, type AboutDocument } from '../../data/api'
 import { Feedback, LocaleField, MarkdownField } from './EditorControls'
 import { buttonClass, saveClass, useAction } from './editorState'
 
-export function AboutEditor({ token }: { token: string }) {
+export function AboutEditor({ write }: { write: WriteContent }) {
   const [locale, setLocale] = useState<Language>('uk')
   const [markdown, setMarkdown] = useState('')
   const [notice, setNotice] = useState('')
@@ -24,7 +24,7 @@ export function AboutEditor({ token }: { token: string }) {
     <form className="space-y-4" onSubmit={(event) => {
       event.preventDefault()
       void action.run(async () => {
-        await write(`/about/${locale}`, 'PUT', token, markdown)
+        await write(`/about/${locale}`, 'PUT', markdown)
         setNotice('')
       }, 'Сторінку збережено.')
     }}>

@@ -24,7 +24,6 @@ export type UpdateFields = {
 export type Update = UpdateFields & { id: string }
 
 const errorMessages: Record<number, string> = {
-  401: 'Перевірте токен власника.',
   404: 'Запис не знайдено.',
   409: 'Дата має збігатися з датою наявної статті.',
   413: 'Розмір Markdown перевищує 256 КіБ.',
@@ -32,12 +31,15 @@ const errorMessages: Record<number, string> = {
   422: 'Перевірте значення полів.',
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   readonly status: number
 
-  constructor(status: number, detail: string) {
+  readonly retryAfter: number | null
+
+  constructor(status: number, detail: string, retryAfter: string | null) {
     super([errorMessages[status] ?? 'Помилка API.', detail, `(HTTP ${status})`].filter(Boolean).join(' '))
     this.status = status
+    this.retryAfter = retryAfter && /^\d+$/.test(retryAfter) ? Number(retryAfter) : null
   }
 }
 
@@ -51,7 +53,7 @@ async function request(path: string, options?: RequestInit) {
   if (!response.ok) {
     const body = await response.json().catch(() => null)
     const detail = typeof body?.error === 'string' ? body.error : ''
-    throw new ApiError(response.status, detail)
+    throw new ApiError(response.status, detail, response.headers.get('Retry-After'))
   }
   return response
 }
@@ -70,14 +72,30 @@ export async function readOptional<T>(path: string, signal?: AbortSignal): Promi
   }
 }
 
+export async function login(password: string): Promise<string> {
+  const response = await request('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password }),
+  })
+  const { accessToken } = await response.json()
+  if (typeof accessToken !== 'string' || !accessToken.trim()) {
+    throw new Error('API не повернув токен доступу.')
+  }
+  return accessToken
+}
+
+type WriteMethod = 'PUT' | 'POST' | 'PATCH' | 'DELETE'
+
+export type WriteContent = (path: string, method: WriteMethod, payload?: string | object) => Promise<void>
+
 export async function write(
   path: string,
-  method: 'PUT' | 'POST' | 'PATCH' | 'DELETE',
+  method: WriteMethod,
   token: string,
   payload?: string | object,
 ) {
-  if (!token.trim()) throw new Error('Введіть токен власника.')
-  const headers = new Headers({ Authorization: `Bearer ${token.trim()}` })
+  const headers = new Headers({ Authorization: `Bearer ${token}` })
   let body: string | undefined
   if (typeof payload === 'string') {
     if (new TextEncoder().encode(payload).length > 256 * 1024) {
