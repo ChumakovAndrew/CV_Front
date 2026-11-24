@@ -43,7 +43,7 @@ export function Blog(props: BlogProps & BlogActions) {
       {article && (
         article.contentLocale === language && !article.isPlaceholder ? (
           <article lang={article.contentLocale} className="blog-markdown">
-            <ContentMarkdown>{article.markdown}</ContentMarkdown>
+            <ContentMarkdown omitLeadingTitle={article.title}>{article.markdown}</ContentMarkdown>
           </article>
         ) : <p className="text-sm text-muted">{translationPending}</p>
       )}
