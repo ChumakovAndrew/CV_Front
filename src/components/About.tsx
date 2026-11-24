@@ -21,7 +21,7 @@ export function About({ standalone = false }: { standalone?: boolean }) {
       )}
       {standalone ? (
         content.status !== 'ready' ? <PublicContentStatus status={content.status} /> : content.data ? (
-          <div lang={content.data.contentLocale} className="blog-markdown max-w-2xl">
+          <div lang={content.data.contentLocale} className="blog-markdown">
             <ContentMarkdown>{content.data.markdown}</ContentMarkdown>
           </div>
         ) : <p className="text-sm text-muted">{t('Сторінку ще не створено.')}</p>
