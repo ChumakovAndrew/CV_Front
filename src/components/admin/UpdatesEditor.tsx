@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { read, write, type Update, type UpdateFields, type UpdateTranslation } from './api'
+import { read, write, type Update, type UpdateFields, type UpdateTranslation } from '../../data/api'
 import { Feedback, Field } from './EditorControls'
 import { buttonClass, fieldClass, saveClass, useAction } from './editorState'
 

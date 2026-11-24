@@ -1,9 +1,14 @@
 import { useLanguage } from '../data/localization'
 import { aboutHighlights, techCards } from '../data/portfolioData'
+import { readOptional, type AboutDocument } from '../data/api'
+import { useApiContent } from '../data/useApiContent'
+import { ContentMarkdown } from './ContentMarkdown'
+import { PublicContentStatus } from './PublicContentStatus'
 import { SectionTitle } from './SectionTitle'
 
 export function About({ standalone = false }: { standalone?: boolean }) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
+  const content = useApiContent<AboutDocument>(standalone ? `/about?locale=${language}` : null, readOptional)
   return (
     <section id={standalone ? 'about' : undefined} tabIndex={standalone ? -1 : undefined} className="space-y-3">
       {standalone ? (
@@ -15,12 +20,11 @@ export function About({ standalone = false }: { standalone?: boolean }) {
         </div>
       )}
       {standalone ? (
-        <div className="max-w-2xl space-y-5">
-          <div className="space-y-3 leading-relaxed text-muted">
-            <p>{t('Я Андрій Чумаков, фронтенд-розробник. Створюю інтерфейси на React і працюю з JavaScript та TypeScript.')}</p>
-            <p>{t('На власних проєктах практикую адаптивну верстку, інтеграцію API та організацію компонентів. Розглядаю пропозиції для фронтенд-розробників початкового рівня.')}</p>
+        content.status !== 'ready' ? <PublicContentStatus status={content.status} /> : content.data ? (
+          <div lang={content.data.contentLocale} className="blog-markdown max-w-2xl">
+            <ContentMarkdown>{content.data.markdown}</ContentMarkdown>
           </div>
-        </div>
+        ) : <p className="text-sm text-muted">{t('Сторінку ще не створено.')}</p>
       ) : (
         <div className="space-y-3 text-sm">
           <ul role="list" className="space-y-2 text-muted">

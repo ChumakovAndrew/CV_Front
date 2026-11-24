@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Language } from '../../data/localization'
-import { readOptional, write, type AboutDocument } from './api'
+import { readOptional, write, type AboutDocument } from '../../data/api'
 import { Feedback, LocaleField, MarkdownField } from './EditorControls'
 import { buttonClass, saveClass, useAction } from './editorState'
 

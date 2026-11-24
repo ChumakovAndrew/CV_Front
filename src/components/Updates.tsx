@@ -1,7 +1,9 @@
 import { CircleDot, GitCommitHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { useLanguage } from '../data/localization'
-import { updates } from '../data/updates'
+import type { Update } from '../data/api'
+import { useApiContent } from '../data/useApiContent'
+import { PublicContentStatus } from './PublicContentStatus'
 import { SectionTitle } from './SectionTitle'
 
 const categoryLabels = {
@@ -11,15 +13,15 @@ const categoryLabels = {
 
 const filters = ['all', 'working', 'news'] as const
 
-const sortedUpdates = [...updates].sort((first, second) => second.date.localeCompare(first.date))
-
 export function Updates({ standalone = false }: { standalone?: boolean }) {
   const { language, t } = useLanguage()
   const [filter, setFilter] = useState<(typeof filters)[number]>('all')
   const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' })
+  const result = useApiContent<{ items: Update[] }>('/updates')
+  const updates = result.status === 'ready' ? result.data?.items ?? [] : []
   const entries = standalone && filter !== 'all'
-    ? sortedUpdates.filter(({ category }) => category === filter)
-    : sortedUpdates
+    ? updates.filter(({ category }) => category === filter)
+    : updates
   const title = t('Оновлення')
   const description = t('Над чим працюю та що змінилося в моїх проєктах.')
 
@@ -49,11 +51,12 @@ export function Updates({ standalone = false }: { standalone?: boolean }) {
           <a href="#updates" className="text-sm text-link hover:underline print:hidden">{t('Усі оновлення')}</a>
         </div>
       )}
-      <p role="status" className={entries.length ? 'sr-only' : 'mt-4 text-sm text-muted'}>
+      {result.status !== 'ready' && <PublicContentStatus status={result.status} />}
+      {result.status === 'ready' && <p role="status" className={entries.length ? 'sr-only' : 'mt-4 text-sm text-muted'}>
         {entries.length
           ? `${t('Записів')}: ${entries.length}`
           : t(filter === 'all' ? 'Оновлень поки немає.' : 'У цій категорії ще немає записів.')}
-      </p>
+      </p>}
       <ol role="list" className="mt-5">
         {entries.map(({ id, date, category, text, href }) => {
           const { title, description, details, linkLabel } = text[language]

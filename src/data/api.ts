@@ -1,4 +1,4 @@
-import type { Language } from '../../data/localization'
+import type { Language } from './localization'
 
 export type AboutDocument = { markdown: string; contentLocale: Language }
 export type ArticleSummary = {
@@ -56,14 +56,14 @@ async function request(path: string, options?: RequestInit) {
   return response
 }
 
-export async function read<T>(path: string): Promise<T> {
-  const response = await request(path)
+export async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
+  const response = await request(path, { signal })
   return response.json()
 }
 
-export async function readOptional<T>(path: string): Promise<T | null> {
+export async function readOptional<T>(path: string, signal?: AbortSignal): Promise<T | null> {
   try {
-    return await read<T>(path)
+    return await read<T>(path, signal)
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null
     throw error

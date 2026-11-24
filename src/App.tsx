@@ -2,11 +2,21 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
 import { Blog } from './components/Blog'
-import { blogArticles, getArticleText } from './data/blog'
+import { readOptional, type Article } from './data/api'
+import { useApiContent } from './data/useApiContent'
 import { Updates } from './components/Updates'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { Projects } from './components/Projects'
+
+function articleSlug(segment: string) {
+  try {
+    const slug = decodeURIComponent(segment)
+    return /^[a-z0-9-]{1,120}$/.test(slug) ? slug : null
+  } catch {
+    return null
+  }
+}
 
 const AdminPage = lazy(() => import('./components/admin/AdminPage'))
 
@@ -26,7 +36,10 @@ function App() {
   const activeSection = locationHash === '#experience' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
   const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog', '#admin': 'admin' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
-  const article = blogArticles.find(({ slug }) => encodeURIComponent(slug) === blogSlug)
+  const slug = blogSlug && articleSlug(blogSlug)
+  const articleResult = useApiContent<Article>(slug ? `/blog/articles/${slug}?locale=${language}` : null, readOptional)
+  const articleStatus = blogSlug && !slug ? 'ready' : articleResult.status
+  const article = articleResult.status === 'ready' ? articleResult.data : null
 
   useEffect(() => {
     const updateLocation = () => setLocationHash(window.location.hash)
@@ -48,13 +61,13 @@ function App() {
       updates: 'Оновлення',
       projects: 'Проєкти',
       about: 'Про мене',
-      blog: blogSlug && !article ? 'Статтю не знайдено' : 'Блог',
+      blog: blogSlug && articleStatus === 'ready' && !article ? 'Статтю не знайдено' : 'Блог',
     }
     document.title = page === 'profile'
       ? `${name} | ${translate(language, 'Фронтенд-розробник')}`
       : page === 'admin' ? `Керування портфоліо | ${name}`
-      : `${(article && getArticleText(article, language).text.title) ?? translate(language, pageTitles[page])} | ${name}`
-  }, [article, blogSlug, language, page])
+      : `${article?.title ?? translate(language, pageTitles[page])} | ${name}`
+  }, [article, articleStatus, blogSlug, language, page])
 
   function changeLanguage(nextLanguage: Language) {
     setLanguage(nextLanguage)
@@ -80,7 +93,9 @@ function App() {
               {page === 'updates' && <Updates standalone />}
               {page === 'projects' && <Projects standalone />}
               {page === 'about' && <About standalone />}
-              {page === 'blog' && <Blog article={article} articleRequested={Boolean(blogSlug)} />}
+              {page === 'blog' && (blogSlug
+                ? <Blog article={article} status={articleStatus} articleRequested />
+                : <Blog articleRequested={false} />)}
             </div>
           ) : (
             <>

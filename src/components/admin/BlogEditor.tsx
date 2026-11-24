@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { stringify } from 'yaml'
 import type { Language } from '../../data/localization'
-import { read, readOptional, write, type Article, type ArticleSummary } from './api'
+import { read, readOptional, write, type Article, type ArticleSummary } from '../../data/api'
 import { Feedback, Field, LocaleField, MarkdownField } from './EditorControls'
 import { buttonClass, fieldClass, saveClass, useAction } from './editorState'
 
