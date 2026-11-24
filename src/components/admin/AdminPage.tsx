@@ -54,9 +54,9 @@ export default function AdminPage() {
   const [session, setSession] = useState<Session>({ status: 'signed-out' })
 
   const writeContent: WriteContent = async (path, method, payload) => {
-    if (session.status !== 'signed-in') return
+    if (session.status !== 'signed-in') throw new Error('Увійдіть, щоб зберегти зміни.')
     try {
-      await write(path, method, session.accessToken, payload)
+      return await write(path, method, session.accessToken, payload)
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         setSession((current) => current === session ? { status: 'expired' } : current)

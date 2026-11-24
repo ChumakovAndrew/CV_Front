@@ -2,48 +2,51 @@ import { useState } from 'react'
 import { stringify } from 'yaml'
 import type { Language } from '../../data/localization'
 import { read, readOptional, type WriteContent, type Article, type ArticleSummary } from '../../data/api'
+import { readArticleFile } from './articleUpload'
 import { Feedback, Field, LocaleField, MarkdownField } from './EditorControls'
 import { buttonClass, fieldClass, saveClass, useAction } from './editorState'
 
-const emptyDraft = { title: '', summary: '', date: '', markdown: '' }
+const emptyDraft = { title: '', summary: '', markdown: '' }
+const articlesPath = '/blog/articles'
 
 export function BlogEditor({ write }: { write: WriteContent }) {
   const [articles, setArticles] = useState<ArticleSummary[] | null>(null)
   const [locale, setLocale] = useState<Language>('uk')
-  const [slug, setSlug] = useState('')
+  const [selected, setSelected] = useState<ArticleSummary | null>(null)
   const [draft, setDraft] = useState(emptyDraft)
   const [notice, setNotice] = useState('')
-  const [savedDate, setSavedDate] = useState('')
   const action = useAction()
-  const validSlug = /^[a-z0-9-]{1,120}$/.test(slug)
-  const articlePath = `/blog/articles/${encodeURIComponent(slug)}`
+  const articlePath = selected ? `${articlesPath}/${encodeURIComponent(selected.slug)}` : articlesPath
+  const options = selected && !articles?.some(({ slug }) => slug === selected.slug)
+    ? [selected, ...(articles ?? [])]
+    : articles
+  const canSave = Boolean(draft.title.trim() && draft.summary.trim() && draft.markdown.trim())
 
-  function selectSlug(nextSlug: string) {
-    setSlug(nextSlug)
-    setSavedDate(articles?.find((article) => article.slug === nextSlug)?.date ?? '')
+  function clearDraft() {
     setDraft(emptyDraft)
     setNotice('')
   }
 
-  function load() {
+  function loadTranslation() {
     void action.run(async () => {
       const article = await readOptional<Article>(`${articlePath}?locale=${locale}`)
-      setSavedDate(article?.date ?? '')
       setDraft(article?.contentLocale === locale ? article : emptyDraft)
       setNotice(article
-        ? article.contentLocale === locale ? '' : `Доступна лише версія ${article.contentLocale}. Можна створити версію ${locale}.`
-        : 'Стаття з таким slug ще не створена.')
+        ? article.contentLocale === locale ? '' : `Доступна лише версія ${article.contentLocale}. Можна завантажити версію ${locale}.`
+        : 'Статтю не знайдено.')
     })
   }
 
   return (
     <form className="space-y-4" onSubmit={(event) => {
       event.preventDefault()
+      if (!canSave) return
       void action.run(async () => {
-        const date = savedDate || draft.date
-        const frontmatter = stringify({ title: draft.title, summary: draft.summary, date })
-        await write(`${articlePath}/${locale}`, 'PUT', `---\n${frontmatter}---\n${draft.markdown}`)
-        setSavedDate(date)
+        const metadata = stringify({ title: draft.title.trim(), summary: draft.summary.trim() })
+        const response = await write(`${articlePath}/${locale}`, selected ? 'PUT' : 'POST', `---\n${metadata}---\n${draft.markdown}`)
+        const saved: Article = await response.json()
+        setSelected(saved)
+        setArticles(null)
         setNotice('')
       }, 'Статтю збережено.')
     }}>
@@ -51,42 +54,47 @@ export function BlogEditor({ write }: { write: WriteContent }) {
         <div className="flex flex-wrap items-end gap-3">
           <LocaleField value={locale} onChange={(next) => {
             setLocale(next)
-            setDraft(emptyDraft)
-            setNotice('')
+            clearDraft()
             setArticles(null)
           }} />
           <button className={buttonClass} type="button" onClick={() => void action.run(async () => {
-            const { items } = await read<{ items: ArticleSummary[] }>(`/blog/articles?locale=${locale}`)
+            const { items } = await read<{ items: ArticleSummary[] }>(`${articlesPath}?locale=${locale}`)
             setArticles(items)
           })}>Завантажити список статей</button>
         </div>
         {articles?.length === 0 && <p className="text-sm text-muted">Ще немає статей.</p>}
-        {!!articles?.length && (
-          <Field label="Наявні статті">
-            <select className={fieldClass} value={articles.some((article) => article.slug === slug) ? slug : ''} onChange={(event) => selectSlug(event.target.value)}>
-              <option value="">Виберіть статтю</option>
-              {articles.map((article) => <option key={article.slug} value={article.slug}>{article.title} ({article.slug})</option>)}
+        {!!options?.length && (
+          <Field label="Стаття">
+            <select className={fieldClass} value={selected?.slug ?? ''} onChange={(event) => {
+              setSelected(options.find(({ slug }) => slug === event.target.value) ?? null)
+              clearDraft()
+            }}>
+              <option value="">Нова стаття</option>
+              {options.map((article) => <option key={article.slug} value={article.slug}>{article.title} · {article.date}</option>)}
             </select>
           </Field>
         )}
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label="Slug (a–z, 0–9, дефіс)">
-            <input className={fieldClass} required maxLength={120} pattern={"[a-z0-9\\-]+"} value={slug} onChange={(event) => selectSlug(event.target.value)} />
-          </Field>
-          <button className={buttonClass} type="button" disabled={!validSlug} onClick={load}>Завантажити статтю</button>
-        </div>
+        {selected && <button className={buttonClass} type="button" onClick={loadTranslation}>Завантажити збережений переклад</button>}
         {notice && <p className="text-sm text-muted">{notice}</p>}
+        <Field label="Файл Markdown">
+          <input className={fieldClass} type="file" accept=".md" onChange={(event) => {
+            const file = event.target.files?.[0]
+            event.target.value = ''
+            if (file) void action.run(async () => {
+              setDraft(await readArticleFile(file))
+              setNotice('')
+            })
+          }} />
+        </Field>
         <Field label="Назва">
           <input className={fieldClass} required value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} />
         </Field>
         <Field label="Короткий опис">
           <textarea className={fieldClass} required value={draft.summary} onChange={(event) => setDraft({ ...draft, summary: event.target.value })} />
         </Field>
-        <Field label="Дата">
-          <input className={fieldClass} type="date" required readOnly={Boolean(savedDate)} value={savedDate || draft.date} onChange={(event) => setDraft({ ...draft, date: event.target.value })} />
-        </Field>
         <MarkdownField value={draft.markdown} onChange={(markdown) => setDraft({ ...draft, markdown })} />
-        <button className={saveClass} type="submit" disabled={!validSlug}>Зберегти статтю</button>
+        <button className={saveClass} type="submit" disabled={!canSave}>Зберегти статтю</button>
+        {selected && <a className="ml-4 text-link hover:underline" href={`#blog/${encodeURIComponent(selected.slug)}`}>Відкрити статтю</a>}
       </fieldset>
       <Feedback {...action} />
     </form>

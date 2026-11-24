@@ -23,6 +23,8 @@ export type UpdateFields = {
 }
 export type Update = UpdateFields & { id: string }
 
+export const markdownLimit = 256 * 1024
+
 const errorMessages: Record<number, string> = {
   404: 'Запис не знайдено.',
   409: 'Дата має збігатися з датою наявної статті.',
@@ -87,7 +89,7 @@ export async function login(password: string): Promise<string> {
 
 type WriteMethod = 'PUT' | 'POST' | 'PATCH' | 'DELETE'
 
-export type WriteContent = (path: string, method: WriteMethod, payload?: string | object) => Promise<void>
+export type WriteContent = (path: string, method: WriteMethod, payload?: string | object) => Promise<Response>
 
 export async function write(
   path: string,
@@ -98,7 +100,7 @@ export async function write(
   const headers = new Headers({ Authorization: `Bearer ${token}` })
   let body: string | undefined
   if (typeof payload === 'string') {
-    if (new TextEncoder().encode(payload).length > 256 * 1024) {
+    if (new TextEncoder().encode(payload).length > markdownLimit) {
       throw new Error(errorMessages[413])
     }
     headers.set('Content-Type', 'text/markdown; charset=utf-8')
@@ -107,5 +109,5 @@ export async function write(
     headers.set('Content-Type', 'application/json')
     body = JSON.stringify(payload)
   }
-  await request(`/admin${path}`, { method, headers, body })
+  return request(`/admin${path}`, { method, headers, body })
 }
