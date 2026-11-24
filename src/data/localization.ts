@@ -56,6 +56,7 @@ const translations: Record<string, string> = {
   'Закрити': 'Close',
   'Додати статтю': 'Add article',
   'Редагувати': 'Edit',
+  'Працюю над перекладом статті.': 'I’m working on the translation.',
   'Додати переклад': 'Add translation',
   'Інший переклад': 'Other translation',
   'Видалити статтю': 'Delete article',

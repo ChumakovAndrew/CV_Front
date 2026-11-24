@@ -22,6 +22,7 @@ export function Blog(props: BlogProps & BlogActions) {
   const article = props.articleRequested ? props.article : null
   const status = props.articleRequested ? props.status : list.status
   const entries = !props.articleRequested && list.status === 'ready' ? list.data?.items ?? [] : []
+  const translationPending = t('Працюю над перекладом статті.')
   const title = article?.title ?? t(props.articleRequested && status === 'ready' ? 'Статтю не знайдено' : 'Блог')
 
   return (
@@ -40,9 +41,11 @@ export function Blog(props: BlogProps & BlogActions) {
       </header>
       {status !== 'ready' && <PublicContentStatus status={status} />}
       {article && (
-        <article lang={article.contentLocale} className="blog-markdown">
-          <ContentMarkdown>{article.markdown}</ContentMarkdown>
-        </article>
+        article.contentLocale === language ? (
+          <article lang={article.contentLocale} className="blog-markdown">
+            <ContentMarkdown>{article.markdown}</ContentMarkdown>
+          </article>
+        ) : <p className="text-sm text-muted">{translationPending}</p>
       )}
       {!props.articleRequested && status === 'ready' && (entries.length ? (
         <ul role="list" className="max-w-3xl divide-y divide-line">
@@ -52,7 +55,9 @@ export function Blog(props: BlogProps & BlogActions) {
                 <a href={`#blog/${encodeURIComponent(slug)}`} className="text-link hover:underline">{title}</a>
               </h2>
               <time dateTime={date} className="block text-xs text-muted">{dateFormat.format(new Date(date))}</time>
-              <p lang={contentLocale} className="text-sm text-muted">{summary}</p>
+              <p className="text-sm text-muted">
+                {contentLocale === language ? summary : translationPending}
+              </p>
             </li>
           ))}
         </ul>
