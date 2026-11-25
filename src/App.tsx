@@ -3,6 +3,7 @@ import { isLanguage, LanguageContext, translate, type Language } from './data/lo
 import { About } from './components/About'
 import { Blog } from './components/Blog'
 import { readOptional, type Article } from './data/api'
+import { useProfilePhoto } from './data/useProfilePhoto'
 import { useOwnerSession } from './data/useOwnerSession'
 import { LoginForm } from './components/admin/LoginForm'
 import { Modal } from './components/Modal'
@@ -33,6 +34,7 @@ function App() {
     return 'uk'
   })
   const owner = useOwnerSession()
+  const photo = useProfilePhoto()
   const [blogRevision, setBlogRevision] = useState(0)
   const [locationHash, setLocationHash] = useState(() => window.location.hash)
   const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
@@ -94,7 +96,7 @@ function App() {
   return (
     <LanguageContext.Provider value={language}>
       <div className="cv-shell flex h-dvh flex-col overflow-hidden bg-header text-ink">
-        <Navbar activeSection={activeSection} onLanguageChange={changeLanguage} signedIn={Boolean(owner.writeContent)} onOwnerAction={owner.writeContent ? owner.signOut : owner.openLogin} />
+        <Navbar photoSrc={photo.src} activeSection={activeSection} onLanguageChange={changeLanguage} signedIn={Boolean(owner.writeContent)} onOwnerAction={owner.writeContent ? owner.signOut : owner.openLogin} />
         {owner.loginOpen && (
           <Modal title={translate(language, 'Вхід власника')} onClose={owner.signOut}>
             <div lang="uk"><LoginForm expired={owner.expired} onLogin={owner.signIn} /></div>
@@ -118,7 +120,7 @@ function App() {
             <>
               <p className="px-4 pt-3 text-xs font-semibold text-muted">{translate(language, 'Профіль користувача')}</p>
               <div className="mx-auto max-w-[75.9rem] px-4 pb-8 sm:px-6">
-                <Hero />
+                <Hero photoSrc={photo.src} write={owner.writeContent} readOriginal={owner.readOriginalPhoto} onPhotoChange={photo.refresh} />
                 <div className="grid gap-7 pt-7 lg:grid-cols-[minmax(0,3fr)_minmax(14rem,1fr)]">
                   <div className="min-w-0 space-y-5">
                     <Updates />

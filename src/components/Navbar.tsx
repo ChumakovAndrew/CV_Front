@@ -9,13 +9,14 @@ const sections = [
 ]
 
 type NavbarProps = {
+  photoSrc: string
   signedIn: boolean
   onOwnerAction: () => void
   activeSection: string
   onLanguageChange: (language: Language) => void
 }
 
-export function Navbar({ activeSection, onLanguageChange, signedIn, onOwnerAction }: NavbarProps) {
+export function Navbar({ photoSrc, activeSection, onLanguageChange, signedIn, onOwnerAction }: NavbarProps) {
   const { language, t } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState(() =>
@@ -105,7 +106,7 @@ export function Navbar({ activeSection, onLanguageChange, signedIn, onOwnerActio
                 <span className="grid size-6 shrink-0 place-items-center" aria-hidden="true">
                   {Icon
                     ? <Icon size={16} />
-                    : <img src="/profile-main.svg" alt="" width={24} height={24} className="size-6 rounded-full object-cover" />}
+                    : <img src={photoSrc} alt="" width={24} height={24} className="size-6 rounded-full object-cover" />}
                 </span>
                 {t(label)}
               </a>

@@ -74,6 +74,34 @@ export async function readOptional<T>(path: string, signal?: AbortSignal): Promi
   }
 }
 
+export const profilePhotoPath = '/profile/photo'
+export const defaultPhotoSrc = '/profile-main.svg'
+export type PhotoCrop = { x: number; y: number; size: number }
+export type OriginalProfilePhoto = { image: string; contentType: string; crop: PhotoCrop }
+
+export async function readProfilePhoto(signal: AbortSignal): Promise<Blob | null> {
+  try {
+    const response = await request(profilePhotoPath, { signal })
+    return response.blob()
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
+}
+
+export async function readOriginalProfilePhoto(token: string, signal: AbortSignal): Promise<OriginalProfilePhoto | null> {
+  try {
+    const response = await request(`/admin${profilePhotoPath}`, {
+      signal,
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    return response.json()
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null
+    throw error
+  }
+}
+
 export async function login(password: string, signal?: AbortSignal): Promise<string> {
   const response = await request('/auth/login', {
     method: 'POST',
