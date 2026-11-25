@@ -3,6 +3,7 @@ import { useLanguage } from '../data/localization'
 import { aboutHighlights, techCards } from '../data/portfolioData'
 import { readOptional, type AboutDocument, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
+import { Contact } from './Contact'
 import { ContentMarkdown } from './ContentMarkdown'
 import { PublicContentStatus } from './PublicContentStatus'
 import { Modal } from './Modal'
@@ -65,16 +66,7 @@ export function About({ standalone = false, write }: { standalone?: boolean; wri
           </div>
         </div>
       )}
-      {!standalone && (
-        <div className="border-t border-line pt-4">
-          <h2 className="text-base font-semibold">{t('Контакти')}</h2>
-          <ul role="list" className="mt-2 space-y-2 text-sm">
-            <li><a className="break-all text-link hover:underline" href="mailto:andrew.chumakov.dev@gmail.com">andrew.chumakov.dev@gmail.com</a></li>
-            <li><a className="text-link hover:underline" href="https://t.me/andrew_chumakov">Telegram @andrew_chumakov</a></li>
-            <li><a className="text-link hover:underline" href="https://gitlab.com/ChumakovAndrew">GitLab @ChumakovAndrew</a></li>
-          </ul>
-        </div>
-      )}
+      {!standalone && <Contact />}
     </section>
   )
 }
