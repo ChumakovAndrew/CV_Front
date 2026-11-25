@@ -54,7 +54,6 @@ export function Hero({ photoSrc, write, readOriginal, onPhotoChange }: Omit<Phot
         />
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('Андрій Чумаков')}</h1>
-          <p className="text-sm text-muted">@ChumakovAndrew</p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
             <p className="text-muted">{t('Фронтенд-розробник')}</p>
             <span className="rounded-full bg-topic px-2 py-0.5 font-medium text-success">{t('Відкритий до пропозицій')}</span>
