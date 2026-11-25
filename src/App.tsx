@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
 import { Blog } from './components/Blog'
@@ -21,7 +21,6 @@ function articleSlug(segment: string) {
   }
 }
 
-const AdminPage = lazy(() => import('./components/admin/AdminPage'))
 
 function App() {
   const [language, setLanguage] = useState<Language>(() => {
@@ -38,8 +37,8 @@ function App() {
   const [locationHash, setLocationHash] = useState(() => window.location.hash)
   const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
   const blogSlug = locationHash.startsWith('#blog/') ? locationHash.slice('#blog/'.length) || undefined : undefined
-  const activeSection = locationHash === '#experience' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
-  const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog', '#admin': 'admin' } as const
+  const activeSection = locationHash === '#experience' || locationHash === '#admin' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
+  const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
   const slug = blogSlug && articleSlug(blogSlug)
   const articleResult = useApiContent<Article>(slug ? `/blog/articles/${slug}?locale=${language}` : null, readOptional, blogRevision)
@@ -70,7 +69,6 @@ function App() {
     }
     document.title = page === 'profile'
       ? `${name} | ${translate(language, 'Фронтенд-розробник')}`
-      : page === 'admin' ? `Керування портфоліо | ${name}`
       : `${article?.title ?? translate(language, pageTitles[page])} | ${name}`
   }, [article, articleStatus, blogSlug, language, page])
 
@@ -109,8 +107,7 @@ function App() {
         >
           {page !== 'profile' ? (
             <div className="mx-auto max-w-[69rem] px-4 py-6 sm:px-6">
-              {page === 'admin' && <Suspense fallback={<p role="status">Завантаження…</p>}><AdminPage write={owner.writeContent} onLogin={owner.openLogin} /></Suspense>}
-              {page === 'updates' && <Updates standalone />}
+              {page === 'updates' && <Updates standalone write={owner.writeContent} />}
               {page === 'projects' && <Projects standalone />}
               {page === 'about' && <About standalone write={owner.writeContent} />}
               {page === 'blog' && (blogSlug

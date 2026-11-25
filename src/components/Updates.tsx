@@ -1,8 +1,11 @@
 import { CircleDot, GitCommitHorizontal } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useLanguage } from '../data/localization'
-import type { Update } from '../data/api'
+import { read, type Update, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
+import { Feedback } from './admin/EditorControls'
+import { useAction } from './admin/editorState'
+import { Modal } from './Modal'
 import { PublicContentStatus } from './PublicContentStatus'
 import { SectionTitle } from './SectionTitle'
 
@@ -13,11 +16,17 @@ const categoryLabels = {
 
 const filters = ['all', 'working', 'news'] as const
 
-export function Updates({ standalone = false }: { standalone?: boolean }) {
+const UpdatesEditor = lazy(() => import('./admin/UpdatesEditor'))
+
+export function Updates({ standalone = false, write }: { standalone?: boolean; write?: WriteContent }) {
   const { language, t } = useLanguage()
   const [filter, setFilter] = useState<(typeof filters)[number]>('all')
   const dateFormat = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' })
-  const result = useApiContent<{ items: Update[] }>('/updates')
+  const [revision, setRevision] = useState(0)
+  const [editor, setEditor] = useState<{ update: Update | null } | null>(null)
+  const action = useAction()
+  if (!write && editor) setEditor(null)
+  const result = useApiContent<{ items: Update[] }>('/updates', read, revision)
   const updates = result.status === 'ready' ? result.data?.items ?? [] : []
   const entries = standalone && filter !== 'all'
     ? updates.filter(({ category }) => category === filter)
@@ -29,7 +38,14 @@ export function Updates({ standalone = false }: { standalone?: boolean }) {
     <section id={standalone ? 'updates' : undefined} tabIndex={standalone ? -1 : undefined}>
       {standalone ? (
         <header className="border-b border-line">
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            {write && (
+              <button type="button" className="cv-button print:hidden" disabled={action.pending} onClick={() => setEditor({ update: null })}>
+                {t('Додати оновлення')}
+              </button>
+            )}
+          </div>
           <p className="mt-2 text-sm text-muted">{description}</p>
           <div role="group" aria-label={t('Фільтр оновлень')} className="mt-3 flex flex-wrap gap-x-4 gap-y-1 print:hidden">
             {filters.map((value) => (
@@ -57,8 +73,10 @@ export function Updates({ standalone = false }: { standalone?: boolean }) {
           ? `${t('Записів')}: ${entries.length}`
           : t(filter === 'all' ? 'Оновлень поки немає.' : 'У цій категорії ще немає записів.')}
       </p>}
+      {write && <Feedback {...action} pendingLabel={t('Виконується запит…')} />}
       <ol role="list" className="mt-5">
-        {entries.map(({ id, date, category, text, href }) => {
+        {entries.map((entry) => {
+          const { id, date, category, text, href } = entry
           const { title, description, details, linkLabel } = text[language]
           const Icon = category === 'working' ? CircleDot : GitCommitHorizontal
           return (
@@ -83,11 +101,41 @@ export function Updates({ standalone = false }: { standalone?: boolean }) {
                   )}
                   {href && <a href={href} className="inline-block text-sm text-link hover:underline">{linkLabel ?? t('Відкрити посилання')}</a>}
                 </div>
+                {standalone && write && (
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 sm:col-span-2 print:hidden">
+                    <button type="button" className="text-sm text-link hover:underline" disabled={action.pending} onClick={() => setEditor({ update: entry })}>
+                      {t('Редагувати')}
+                    </button>
+                    <button type="button" className="text-sm text-link hover:underline" disabled={action.pending} onClick={() => {
+                      if (!window.confirm(`${t('Видалити це оновлення?')}
+${title}`)) return
+                      void action.run(async () => {
+                        try {
+                          await write(`/updates/${encodeURIComponent(id)}`, 'DELETE')
+                        } catch {
+                          throw new Error(t('Не вдалося видалити оновлення.'))
+                        }
+                        setRevision(current => current + 1)
+                      }, t('Оновлення видалено.'))
+                    }}>{t('Видалити')}</button>
+                  </div>
+                )}
               </article>
             </li>
           )
         })}
       </ol>
+      {standalone && write && editor && (
+        <Modal wide title={t(editor.update ? 'Редагувати оновлення' : 'Додати оновлення')} onClose={() => setEditor(null)}>
+          <Suspense fallback={<PublicContentStatus status="loading" />}>
+            <UpdatesEditor selected={editor.update} write={write} onSave={(category) => {
+              setEditor(null)
+              if (filter !== 'all' && filter !== category) setFilter(category)
+              setRevision(current => current + 1)
+            }} />
+          </Suspense>
+        </Modal>
+      )}
     </section>
   )
 }
