@@ -1,5 +1,5 @@
 import { cloneElement, useId, type ReactElement } from 'react'
-import type { Language } from '../../data/localization'
+import { useLanguage } from '../../data/localization'
 import { fieldClass } from './editorState'
 
 export function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
@@ -12,13 +12,15 @@ export function Field({ label, children }: { label: string; children: ReactEleme
   )
 }
 
-export function LocaleField({ value, onChange }: { value: Language; onChange: (locale: Language) => void }) {
+export function MarkdownFileField({ onFile }: { onFile: (file: File) => void }) {
+  const { t } = useLanguage()
   return (
-    <Field label="Мова вмісту">
-      <select className={fieldClass} value={value} onChange={(event) => onChange(event.target.value as Language)}>
-        <option value="uk">Українська</option>
-        <option value="en">Англійська</option>
-      </select>
+    <Field label={t('Файл Markdown')}>
+      <input className={fieldClass} type="file" accept=".md" onChange={(event) => {
+        const file = event.target.files?.[0]
+        event.target.value = ''
+        if (file) onFile(file)
+      }} />
     </Field>
   )
 }

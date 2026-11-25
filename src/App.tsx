@@ -112,7 +112,7 @@ function App() {
               {page === 'admin' && <Suspense fallback={<p role="status">Завантаження…</p>}><AdminPage write={owner.writeContent} onLogin={owner.openLogin} /></Suspense>}
               {page === 'updates' && <Updates standalone />}
               {page === 'projects' && <Projects standalone />}
-              {page === 'about' && <About standalone />}
+              {page === 'about' && <About standalone write={owner.writeContent} />}
               {page === 'blog' && (blogSlug
                 ? <Blog {...blogActions} article={article} status={articleStatus} articleRequested />
                 : <Blog {...blogActions} articleRequested={false} />)}

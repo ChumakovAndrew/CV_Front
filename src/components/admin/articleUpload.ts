@@ -2,22 +2,14 @@ import { toString } from 'mdast-util-to-string'
 import remarkParse from 'remark-parse'
 import { unified } from 'unified'
 import { parseDocument } from 'yaml'
-import { markdownLimit } from '../../data/api'
+import { readMarkdownFile } from './markdownFile'
 
 const parser = unified().use(remarkParse)
 const frontmatter = /^---[ \t]*\r?\n([\s\S]*?)^---[ \t]*(?:\r?\n|$)/m
 const textOptions = { includeImageAlt: false, includeHtml: false }
 
 export async function readArticleFile(file: File) {
-  if (!/\.md$/i.test(file.name)) throw new Error('Виберіть файл .md.')
-  if (file.size > markdownLimit) throw new Error('Розмір Markdown перевищує 256 КіБ.')
-
-  let source: string
-  try {
-    source = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
-  } catch {
-    throw new Error('Не вдалося прочитати файл. Перевірте кодування UTF-8.')
-  }
+  const source = await readMarkdownFile(file)
   const match = frontmatter.exec(source)
   let markdown = source
   let metadata: { title?: unknown; summary?: unknown } | null = null

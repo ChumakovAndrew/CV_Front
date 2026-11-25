@@ -1,18 +1,44 @@
+import { lazy, Suspense, useState } from 'react'
 import { useLanguage } from '../data/localization'
 import { aboutHighlights, techCards } from '../data/portfolioData'
-import { readOptional, type AboutDocument } from '../data/api'
+import { readOptional, type AboutDocument, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
 import { ContentMarkdown } from './ContentMarkdown'
 import { PublicContentStatus } from './PublicContentStatus'
+import { Modal } from './Modal'
 import { SectionTitle } from './SectionTitle'
 
-export function About({ standalone = false }: { standalone?: boolean }) {
+const AboutEditor = lazy(() => import('./admin/AboutEditor'))
+
+function AboutEditButton({ write, onSave }: { write: WriteContent; onSave: () => void }) {
+  const [open, setOpen] = useState(false)
+  const { t } = useLanguage()
+
+  return (
+    <>
+      <button type="button" className="cv-button print:hidden" onClick={() => setOpen(true)}>{t('Редагувати')}</button>
+      {open && (
+        <Modal wide title={t('Редагувати сторінку «Про мене»')} onClose={() => setOpen(false)}>
+          <Suspense fallback={<PublicContentStatus status="loading" />}>
+            <AboutEditor write={write} onSave={onSave} />
+          </Suspense>
+        </Modal>
+      )}
+    </>
+  )
+}
+
+export function About({ standalone = false, write }: { standalone?: boolean; write?: WriteContent }) {
   const { language, t } = useLanguage()
-  const content = useApiContent<AboutDocument>(standalone ? `/about?locale=${language}` : null, readOptional)
+  const [revision, setRevision] = useState(0)
+  const content = useApiContent<AboutDocument>(standalone ? `/about?locale=${language}` : null, readOptional, revision)
   return (
     <section id={standalone ? 'about' : undefined} tabIndex={standalone ? -1 : undefined} className="space-y-3">
       {standalone ? (
-        <h1 className="border-b border-line pb-3 text-2xl font-semibold tracking-tight">{t('Про мене')}</h1>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+          <h1 className="text-2xl font-semibold tracking-tight">{t('Про мене')}</h1>
+          {write && <AboutEditButton write={write} onSave={() => setRevision(current => current + 1)} />}
+        </header>
       ) : (
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <SectionTitle title={t('Інформація')} />
