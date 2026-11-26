@@ -9,10 +9,10 @@ import {
 } from 'lucide-react'
 
 export const navLinks = [
+  { label: 'Про мене', href: '#about', icon: UserRound },
   { label: 'Оновлення', href: '#updates', icon: GitCommitHorizontal },
   { label: 'Проєкти', href: '#projects', icon: FolderGit2 },
   { label: 'Блог', href: '#blog', icon: BookOpen },
-  { label: 'Про мене', href: '#about', icon: UserRound },
 ]
 
 export const aboutHighlights = [
