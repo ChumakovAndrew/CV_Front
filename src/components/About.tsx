@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
 import { useLanguage } from '../data/localization'
-import { techCards } from '../data/portfolioData'
 import { readOptional, type AboutDocument, type ProfileContacts, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
 import { Contact } from './Contact'
@@ -52,21 +51,10 @@ export function About({ standalone = false, write, contacts, highlights = [] }: 
             <ContentMarkdown>{content.data.markdown}</ContentMarkdown>
           </div>
         ) : <p className="text-sm text-muted">{t('Сторінку ще не створено.')}</p>
-      ) : (
-        <div className="space-y-3 text-sm">
-          {highlights.length > 0 && (
-            <ul role="list" className="space-y-2 wrap-anywhere text-muted">
-              {highlights.map((item, index) => <li key={index}>{item}</li>)}
-            </ul>
-          )}
-          <div className="border-t border-line pt-3">
-            <ul className="flex flex-wrap gap-2">
-              {techCards.filter(({ learning }) => !learning).flatMap(({ skills }) => skills).map((skill) => (
-                <li key={skill} className="rounded-md bg-topic px-2 py-1">{t(skill)}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
+      ) : highlights.length > 0 && (
+        <ul role="list" className="space-y-3 wrap-anywhere text-sm leading-6 text-muted">
+          {highlights.map((item, index) => <li key={index}>{item}</li>)}
+        </ul>
       )}
       {!standalone && contacts && <Contact contacts={contacts} />}
     </section>

@@ -38,12 +38,12 @@ export function Contact({ contacts }: { contacts: ProfileContacts }) {
       {visibleContacts.length > 0 && (
         <>
           <h2 className="text-lg font-bold tracking-tight">{t('Контакти')}</h2>
-          <ul role="list" className="mt-3 space-y-2 text-sm">
+          <ul role="list" className="mt-3 space-y-1 text-sm">
             {visibleContacts.map(key => {
               const Icon = key === 'email' || key === 'telegram' ? contactIcons[key] : null
               const service = (
                 <span className="flex items-center gap-2">
-                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors motion-reduce:transition-none ${iconColors[key]}`}>
+                  <span className={`grid size-7 shrink-0 place-items-center rounded-lg transition-colors motion-reduce:transition-none ${iconColors[key]}`}>
                     {key === 'email' || key === 'telegram' ? (
                       Icon && <Icon size={18} aria-hidden="true" />
                     ) : (
@@ -58,7 +58,7 @@ export function Contact({ contacts }: { contacts: ProfileContacts }) {
               if (key !== 'email') {
                 return (
                   <li key={key} className="group">
-                    <a className="flex min-h-10 items-center justify-between gap-2 text-link hover:underline" href={contacts[key]}>
+                    <a className="flex min-h-8 items-center justify-between gap-2 text-link hover:underline" href={contacts[key]}>
                       {service}
                       <span className={actionClass}><ExternalLink size={16} aria-hidden="true" /></span>
                     </a>
@@ -66,7 +66,7 @@ export function Contact({ contacts }: { contacts: ProfileContacts }) {
                 )
               }
               return (
-                <li key={key} className="group grid min-h-10 grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-x-2">
+                <li key={key} className="group grid min-h-8 grid-cols-[1.75rem_minmax(0,1fr)_2rem] items-center gap-x-2">
                   {service}
                   <a
                     className="min-w-0 wrap-anywhere text-ink hover:underline"

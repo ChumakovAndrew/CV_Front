@@ -17,6 +17,7 @@ const translations: Record<string, string> = {
   'Редагувати профіль і контакти': 'Edit profile and contacts',
   'Ім’я': 'Name',
   'Посада': 'Role',
+  'Київ, Україна': 'Kyiv, Ukraine',
   'Статус': 'Status',
   'Порожні контакти приховано. Для соцмереж вкажіть HTTPS-посилання.': 'Empty contacts are hidden. Use HTTPS links for social profiles.',
   'Редагувати фото': 'Edit photo',

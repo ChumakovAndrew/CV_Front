@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { profilePhotoPath, type HomepageProfile, type OriginalProfilePhoto, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
@@ -60,9 +61,16 @@ export function Hero({ photoSrc, write, readOriginal, onPhotoChange, profile, pr
         />
         <div>
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-            <p className="text-muted">{role}</p>
-            <span className="rounded-full bg-topic px-2 py-0.5 font-medium text-success">{status}</span>
+          <p className="mt-1 text-sm text-muted">{role}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="inline-flex items-center gap-1 text-muted">
+              <MapPin size={14} aria-hidden="true" />
+              {t('Київ, Україна')}
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-success">
+              <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" />
+              {status}
+            </span>
           </div>
         </div>
       </div>
