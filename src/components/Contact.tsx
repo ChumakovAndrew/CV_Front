@@ -1,17 +1,20 @@
-import { Check, Copy, Download, FileText, GitBranch, GitFork, Mail, Send, Users } from 'lucide-react'
+import { Check, Copy, Download, ExternalLink, FileText, Mail, Send } from 'lucide-react'
 import { useState } from 'react'
 import type { ProfileContacts } from '../data/api'
 import { contactLabels } from '../data/homepageProfile'
 import { useLanguage } from '../data/localization'
 
-const contactIcons = { email: Mail, telegram: Send, linkedin: Users, github: GitBranch, gitlab: GitFork }
-const contactKeys = Object.keys(contactLabels) as (keyof ProfileContacts)[]
-
-function contactLabel(key: keyof ProfileContacts, value: string) {
-  if (key === 'email') return value
-  const path = new URL(value).pathname.replace(/^\/+|\/+$/g, '')
-  return path && !path.includes('/') ? `@${path}` : contactLabels[key]
+const contactIcons = { email: Mail, telegram: Send }
+const brandIcons = { linkedin: 'linkedin-icon', github: 'github-icon', gitlab: 'gitlab-icon' }
+const iconColors = {
+  email: 'bg-topic text-muted group-hover:bg-control-hover group-focus-within:bg-control-hover',
+  telegram: 'bg-sky-500/10 text-sky-600 group-hover:bg-sky-500/20 group-focus-within:bg-sky-500/20',
+  linkedin: 'bg-blue-500/10 text-blue-600 group-hover:bg-blue-500/20 group-focus-within:bg-blue-500/20',
+  github: 'bg-topic text-ink group-hover:bg-control-hover group-focus-within:bg-control-hover',
+  gitlab: 'bg-orange-500/10 text-orange-600 group-hover:bg-orange-500/20 group-focus-within:bg-orange-500/20',
 }
+const actionClass = 'grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-control-hover hover:text-ink print:hidden'
+const contactKeys = Object.keys(contactLabels) as (keyof ProfileContacts)[]
 
 export function Contact({ contacts }: { contacts: ProfileContacts }) {
   const { email } = contacts
@@ -34,34 +37,52 @@ export function Contact({ contacts }: { contacts: ProfileContacts }) {
     <div className="border-t border-line pt-4">
       {visibleContacts.length > 0 && (
         <>
-          <h2 className="text-base font-semibold">{t('Контакти')}</h2>
-          <ul role="list" className="mt-2 space-y-1 text-sm">
+          <h2 className="text-lg font-bold tracking-tight">{t('Контакти')}</h2>
+          <ul role="list" className="mt-3 space-y-2 text-sm">
             {visibleContacts.map(key => {
-              const value = contacts[key]
-              const label = contactLabel(key, value)
-              const Icon = contactIcons[key]
-              const href = key === 'email' ? `mailto:${encodeURIComponent(value).replace('%40', '@')}` : value
+              const Icon = key === 'email' || key === 'telegram' ? contactIcons[key] : null
+              const service = (
+                <span className="flex items-center gap-2">
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors motion-reduce:transition-none ${iconColors[key]}`}>
+                    {key === 'email' || key === 'telegram' ? (
+                      Icon && <Icon size={18} aria-hidden="true" />
+                    ) : (
+                      <svg aria-hidden="true" className="size-5">
+                        <use href={`${import.meta.env.BASE_URL}icons.svg#${brandIcons[key]}`} />
+                      </svg>
+                    )}
+                  </span>
+                  {key !== 'email' && contactLabels[key]}
+                </span>
+              )
+              if (key !== 'email') {
+                return (
+                  <li key={key} className="group">
+                    <a className="flex min-h-10 items-center justify-between gap-2 text-link hover:underline" href={contacts[key]}>
+                      {service}
+                      <span className={actionClass}><ExternalLink size={16} aria-hidden="true" /></span>
+                    </a>
+                  </li>
+                )
+              }
               return (
-                <li key={key} className="flex min-h-8 items-center justify-between gap-2">
+                <li key={key} className="group grid min-h-10 grid-cols-[2rem_minmax(0,1fr)_2rem] items-center gap-x-2">
+                  {service}
                   <a
-                    className="flex min-w-0 items-center gap-2 text-link hover:underline"
-                    aria-label={key === 'email' || label === contactLabels[key] ? undefined : `${contactLabels[key]} ${label}`}
-                    href={href}
+                    className="min-w-0 wrap-anywhere text-ink hover:underline"
+                    href={`mailto:${encodeURIComponent(email).replace('%40', '@')}`}
                   >
-                    <Icon size={15} aria-hidden="true" className="shrink-0 text-muted" />
-                    <span className="min-w-0 wrap-anywhere">{label}</span>
+                    {email}
                   </a>
-                  {key === 'email' && (
-                    <button
-                      type="button"
-                      onClick={() => void copyEmail()}
-                      className="grid size-8 shrink-0 place-items-center rounded-md text-muted hover:bg-control-hover hover:text-ink print:hidden"
-                      aria-label={t('Скопіювати email')}
-                      title={t('Скопіювати email')}
-                    >
-                      <CopyIcon size={14} aria-hidden="true" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => void copyEmail()}
+                    className={actionClass}
+                    aria-label={t('Скопіювати email')}
+                    title={t('Скопіювати email')}
+                  >
+                    <CopyIcon size={16} aria-hidden="true" />
+                  </button>
                 </li>
               )
             })}
