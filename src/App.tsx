@@ -3,7 +3,7 @@ import { isLanguage, LanguageContext, translate, type Language } from './data/lo
 import { About } from './components/About'
 import { Blog } from './components/Blog'
 import { homepageProfilePath, readOptional, type Article, type HomepageProfile } from './data/api'
-import { defaultHomepageProfile } from './data/homepageProfile'
+import { defaultHomepageHighlights, defaultHomepageProfile } from './data/homepageProfile'
 import { useProfilePhoto } from './data/useProfilePhoto'
 import { useOwnerSession } from './data/useOwnerSession'
 import { LoginForm } from './components/admin/LoginForm'
@@ -139,7 +139,7 @@ function App() {
                     <Updates />
                     <Projects />
                   </div>
-                  <About contacts={profile.contacts} />
+                  <About contacts={profile.contacts} highlights={(profile.highlights ?? defaultHomepageHighlights)[language]} />
                 </div>
               </div>
             </>

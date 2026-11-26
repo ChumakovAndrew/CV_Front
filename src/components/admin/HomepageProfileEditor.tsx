@@ -1,5 +1,5 @@
 import { homepageProfilePath, type HomepageProfile, type WriteContent } from '../../data/api'
-import { contactLabels } from '../../data/homepageProfile'
+import { contactLabels, defaultHomepageHighlights } from '../../data/homepageProfile'
 import { useLanguage } from '../../data/localization'
 import { fieldClass, saveClass, useAction } from './editorState'
 
@@ -14,6 +14,7 @@ export default function HomepageProfileEditor({ profile, write, onSave }: {
 }) {
   const { t } = useLanguage()
   const { pending, error, run } = useAction()
+  const highlights = profile.highlights ?? defaultHomepageHighlights
 
   return (
     <form className="space-y-4" onSubmit={event => {
@@ -26,8 +27,11 @@ export default function HomepageProfileEditor({ profile, write, onSave }: {
         role: read(`${locale}-role`),
         status: read(`${locale}-status`),
       })
+      const highlightsFor = (locale: 'uk' | 'en') =>
+        read(`${locale}-highlights`).split(/\r?\n/).map(item => item.trim()).filter(Boolean)
       const draft = {
         text: { uk: textFor('uk'), en: textFor('en') },
+        highlights: { uk: highlightsFor('uk'), en: highlightsFor('en') },
         contacts: Object.fromEntries(contactKeys.map(key => [key, read(key)])),
       }
       void run(async () => {
@@ -36,6 +40,9 @@ export default function HomepageProfileEditor({ profile, write, onSave }: {
       })
     }}>
       <fieldset disabled={pending} className="space-y-4">
+        <p className="text-sm text-muted" id="homepage-highlights-help">
+          {t('Введіть кожен пункт блоку «Інформація» з нового рядка. До 12 пунктів по 240 символів.')}
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {(['uk', 'en'] as const).map(locale => (
             <fieldset key={locale} className="space-y-2">
@@ -46,6 +53,16 @@ export default function HomepageProfileEditor({ profile, write, onSave }: {
                   <input className={fieldClass} name={`${locale}-${key}`} defaultValue={profile.text[locale][key]} maxLength={160} required />
                 </label>
               ))}
+              <label className="block space-y-1 text-sm">
+                <span>{t('Інформація')}</span>
+                <textarea
+                  aria-describedby="homepage-highlights-help"
+                  className={fieldClass}
+                  name={`${locale}-highlights`}
+                  defaultValue={highlights[locale].join('\n')}
+                  rows={5}
+                />
+              </label>
             </fieldset>
           ))}
         </div>

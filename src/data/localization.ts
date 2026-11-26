@@ -86,6 +86,7 @@ const translations: Record<string, string> = {
   'Адаптивний дизайн': 'Responsive design',
   'Інтеграція API': 'API integration',
   'Інформація': 'Info',
+  'Введіть кожен пункт блоку «Інформація» з нового рядка. До 12 пунктів по 240 символів.': 'Enter each Info item on a new line. Up to 12 items of 240 characters each.',
   'Про мене': 'About',
   'Редагувати сторінку «Про мене»': 'Edit About',
   'Мови сторінки': 'Page languages',

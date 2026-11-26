@@ -1,5 +1,6 @@
 import type { HomepageProfile, ProfileContacts } from './api'
 import { translate, type Language } from './localization'
+import { aboutHighlights } from './portfolioData'
 
 function defaultProfileText(language: Language) {
   return {
@@ -7,6 +8,11 @@ function defaultProfileText(language: Language) {
     role: translate(language, 'Фронтенд-розробник'),
     status: translate(language, 'Відкритий до пропозицій'),
   }
+}
+
+export const defaultHomepageHighlights = {
+  uk: aboutHighlights.map(item => translate('uk', item)),
+  en: aboutHighlights.map(item => translate('en', item)),
 }
 
 export const defaultHomepageProfile: HomepageProfile = {

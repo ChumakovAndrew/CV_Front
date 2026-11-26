@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react'
 import { useLanguage } from '../data/localization'
-import { aboutHighlights, techCards } from '../data/portfolioData'
+import { techCards } from '../data/portfolioData'
 import { readOptional, type AboutDocument, type ProfileContacts, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
 import { Contact } from './Contact'
@@ -29,7 +29,7 @@ function AboutEditButton({ write, onSave }: { write: WriteContent; onSave: () =>
   )
 }
 
-export function About({ standalone = false, write, contacts }: { standalone?: boolean; write?: WriteContent; contacts?: ProfileContacts }) {
+export function About({ standalone = false, write, contacts, highlights = [] }: { standalone?: boolean; write?: WriteContent; contacts?: ProfileContacts; highlights?: string[] }) {
   const { language, t } = useLanguage()
   const [revision, setRevision] = useState(0)
   const content = useApiContent<AboutDocument>(standalone ? `/about?locale=${language}` : null, readOptional, revision)
@@ -54,9 +54,11 @@ export function About({ standalone = false, write, contacts }: { standalone?: bo
         ) : <p className="text-sm text-muted">{t('Сторінку ще не створено.')}</p>
       ) : (
         <div className="space-y-3 text-sm">
-          <ul role="list" className="space-y-2 text-muted">
-            {aboutHighlights.map((item) => <li key={item}>{t(item)}</li>)}
-          </ul>
+          {highlights.length > 0 && (
+            <ul role="list" className="space-y-2 wrap-anywhere text-muted">
+              {highlights.map((item, index) => <li key={index}>{item}</li>)}
+            </ul>
+          )}
           <div className="border-t border-line pt-3">
             <ul className="flex flex-wrap gap-2">
               {techCards.filter(({ learning }) => !learning).flatMap(({ skills }) => skills).map((skill) => (
