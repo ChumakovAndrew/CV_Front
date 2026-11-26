@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
 import { Blog } from './components/Blog'
-import { readOptional, type Article } from './data/api'
+import { homepageProfilePath, readOptional, type Article, type HomepageProfile } from './data/api'
+import { defaultHomepageProfile } from './data/homepageProfile'
 import { useProfilePhoto } from './data/useProfilePhoto'
 import { useOwnerSession } from './data/useOwnerSession'
 import { LoginForm } from './components/admin/LoginForm'
@@ -42,6 +43,10 @@ function App() {
   const activeSection = locationHash === '#experience' || locationHash === '#admin' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
   const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
+  const profileResult = useApiContent<HomepageProfile>(page === 'profile' ? homepageProfilePath : null, readOptional)
+  const [savedProfile, setSavedProfile] = useState<HomepageProfile | null>(null)
+  const profile = savedProfile ?? (profileResult.status === 'ready' ? profileResult.data : null) ?? defaultHomepageProfile
+  const profileText = profile.text[language]
   const slug = blogSlug && articleSlug(blogSlug)
   const articleResult = useApiContent<Article>(slug ? `/blog/articles/${slug}?locale=${language}` : null, readOptional, blogRevision)
   const articleStatus = blogSlug && !slug ? 'ready' : articleResult.status
@@ -70,9 +75,9 @@ function App() {
       blog: blogSlug && articleStatus === 'ready' && !article ? 'Статтю не знайдено' : 'Блог',
     }
     document.title = page === 'profile'
-      ? `${name} | ${translate(language, 'Фронтенд-розробник')}`
+      ? `${profileText.name} | ${profileText.role}`
       : `${article?.title ?? translate(language, pageTitles[page])} | ${name}`
-  }, [article, articleStatus, blogSlug, language, page])
+  }, [article, articleStatus, blogSlug, language, page, profileText])
 
   function changeLanguage(nextLanguage: Language) {
     setLanguage(nextLanguage)
@@ -120,13 +125,21 @@ function App() {
             <>
               <p className="px-4 pt-3 text-xs font-semibold text-muted">{translate(language, 'Профіль користувача')}</p>
               <div className="mx-auto max-w-[75.9rem] px-4 pb-8 sm:px-6">
-                <Hero photoSrc={photo.src} write={owner.writeContent} readOriginal={owner.readOriginalPhoto} onPhotoChange={photo.refresh} />
+                <Hero
+                  photoSrc={photo.src}
+                  profile={profile}
+                  profileStatus={savedProfile ? 'ready' : profileResult.status}
+                  onProfileSave={setSavedProfile}
+                  write={owner.writeContent}
+                  readOriginal={owner.readOriginalPhoto}
+                  onPhotoChange={photo.refresh}
+                />
                 <div className="grid gap-7 pt-7 lg:grid-cols-[minmax(0,3fr)_minmax(14rem,1fr)]">
                   <div className="min-w-0 space-y-5">
                     <Updates />
                     <Projects />
                   </div>
-                  <About />
+                  <About contacts={profile.contacts} />
                 </div>
               </div>
             </>

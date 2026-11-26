@@ -1,6 +1,11 @@
 import type { Language } from './localization'
 
 export type AboutDocument = { markdown: string; contentLocale: Language }
+export type ProfileText = { name: string; role: string; status: string }
+export type ProfileContacts = Record<'email' | 'telegram' | 'linkedin' | 'github' | 'gitlab', string>
+export type HomepageProfile = { text: Record<Language, ProfileText>; contacts: ProfileContacts }
+export const homepageProfilePath = '/profile'
+
 export type ArticleTranslation = { title: string; summary: string; markdown: string; isPlaceholder?: boolean }
 export type ArticleSummary = Omit<ArticleTranslation, 'markdown'> & {
   slug: string

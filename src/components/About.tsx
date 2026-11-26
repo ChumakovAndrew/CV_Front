@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useLanguage } from '../data/localization'
 import { aboutHighlights, techCards } from '../data/portfolioData'
-import { readOptional, type AboutDocument, type WriteContent } from '../data/api'
+import { readOptional, type AboutDocument, type ProfileContacts, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
 import { Contact } from './Contact'
 import { ContentMarkdown } from './ContentMarkdown'
@@ -29,7 +29,7 @@ function AboutEditButton({ write, onSave }: { write: WriteContent; onSave: () =>
   )
 }
 
-export function About({ standalone = false, write }: { standalone?: boolean; write?: WriteContent }) {
+export function About({ standalone = false, write, contacts }: { standalone?: boolean; write?: WriteContent; contacts?: ProfileContacts }) {
   const { language, t } = useLanguage()
   const [revision, setRevision] = useState(0)
   const content = useApiContent<AboutDocument>(standalone ? `/about?locale=${language}` : null, readOptional, revision)
@@ -66,7 +66,7 @@ export function About({ standalone = false, write }: { standalone?: boolean; wri
           </div>
         </div>
       )}
-      {!standalone && <Contact />}
+      {!standalone && contacts && <Contact contacts={contacts} />}
     </section>
   )
 }

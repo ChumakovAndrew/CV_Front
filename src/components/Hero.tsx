@@ -1,10 +1,11 @@
 import { lazy, Suspense, useState } from 'react'
-import { profilePhotoPath, type OriginalProfilePhoto, type WriteContent } from '../data/api'
+import { profilePhotoPath, type HomepageProfile, type OriginalProfilePhoto, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
 import { Modal } from './Modal'
 import { PublicContentStatus } from './PublicContentStatus'
 import { useLanguage } from '../data/localization'
 
+const HomepageProfileEditor = lazy(() => import('./admin/HomepageProfileEditor'))
 const ProfilePhotoEditor = lazy(() => import('./admin/ProfilePhotoEditor'))
 
 type PhotoControls = {
@@ -37,11 +38,16 @@ function EditPhotoButton({ write, readOriginal, onPhotoChange }: PhotoControls) 
   )
 }
 
-export function Hero({ photoSrc, write, readOriginal, onPhotoChange }: Omit<PhotoControls, 'write'> & {
+export function Hero({ photoSrc, write, readOriginal, onPhotoChange, profile, profileStatus, onProfileSave }: Omit<PhotoControls, 'write'> & {
   photoSrc: string
+  profile: HomepageProfile
+  profileStatus: 'loading' | 'ready' | 'error'
+  onProfileSave: (profile: HomepageProfile) => void
   write?: WriteContent
 }) {
-  const { t } = useLanguage()
+  const { language, t } = useLanguage()
+  const [editing, setEditing] = useState(false)
+  const { name, role, status } = profile.text[language]
   return (
     <section id="hero" tabIndex={-1} className="pt-5">
       <div className="flex items-center gap-3 sm:gap-4">
@@ -53,14 +59,33 @@ export function Hero({ photoSrc, write, readOriginal, onPhotoChange }: Omit<Phot
           className="size-16 shrink-0 rounded-full border border-line bg-panel object-cover sm:size-28"
         />
         <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('Андрій Чумаков')}</h1>
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-            <p className="text-muted">{t('Фронтенд-розробник')}</p>
-            <span className="rounded-full bg-topic px-2 py-0.5 font-medium text-success">{t('Відкритий до пропозицій')}</span>
+            <p className="text-muted">{role}</p>
+            <span className="rounded-full bg-topic px-2 py-0.5 font-medium text-success">{status}</span>
           </div>
         </div>
       </div>
-      {write && <div className="mt-3"><EditPhotoButton write={write} readOriginal={readOriginal} onPhotoChange={onPhotoChange} /></div>}
+      {write && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
+          <EditPhotoButton write={write} readOriginal={readOriginal} onPhotoChange={onPhotoChange} />
+          {profileStatus === 'ready' ? (
+            <button type="button" className="cv-button" onClick={() => setEditing(true)}>
+              {t('Редагувати профіль і контакти')}
+            </button>
+          ) : <PublicContentStatus status={profileStatus} />}
+          {editing && profileStatus === 'ready' && (
+            <Modal title={t('Редагувати профіль і контакти')} onClose={() => setEditing(false)}>
+              <Suspense fallback={<PublicContentStatus status="loading" />}>
+                <HomepageProfileEditor profile={profile} write={write} onSave={saved => {
+                  onProfileSave(saved)
+                  setEditing(false)
+                }} />
+              </Suspense>
+            </Modal>
+          )}
+        </div>
+      )}
     </section>
   )
 }
