@@ -75,7 +75,7 @@ export function Hero({ photoSrc, write, readOriginal, onPhotoChange, profile, pr
             </button>
           ) : <PublicContentStatus status={profileStatus} />}
           {editing && profileStatus === 'ready' && (
-            <Modal title={t('Редагувати профіль і контакти')} onClose={() => setEditing(false)}>
+            <Modal roomy title={t('Редагувати профіль і контакти')} onClose={() => setEditing(false)}>
               <Suspense fallback={<PublicContentStatus status="loading" />}>
                 <HomepageProfileEditor profile={profile} write={write} onSave={saved => {
                   onProfileSave(saved)
