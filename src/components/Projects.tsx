@@ -1,12 +1,11 @@
 import { useLanguage } from '../data/localization'
-import { FileText, FolderGit2 } from 'lucide-react'
+import { ArrowUpRight, FolderGit2 } from 'lucide-react'
 import { projects } from '../data/portfolioData'
 import { SectionTitle } from './SectionTitle'
 
 export function Projects({ standalone = false }: { standalone?: boolean }) {
   const { t } = useLanguage()
   const ProjectHeading = standalone ? 'h2' : 'h3'
-  const ReadmeHeading = standalone ? 'h3' : 'h4'
 
   return (
     <section id={standalone ? 'projects' : undefined} tabIndex={standalone ? -1 : undefined}>
@@ -19,35 +18,42 @@ export function Projects({ standalone = false }: { standalone?: boolean }) {
         </div>
       )}
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-        {projects.map(({ title, description, stack, demoUrl, githubUrl }) => (
-          <li key={title} className="overflow-hidden rounded-lg border border-line print:break-inside-avoid">
-            <article>
-              <div className="flex items-center gap-2 border-b border-line bg-panel p-3">
-                <FolderGit2 size={17} aria-hidden="true" className="shrink-0 text-accent" />
-                <ProjectHeading className="font-semibold">{title}</ProjectHeading>
-              </div>
-              <div className="space-y-3 p-3">
-                <div>
-                  <ReadmeHeading className="flex items-center gap-1.5 font-mono text-xs font-medium text-muted">
-                    <FileText size={14} aria-hidden="true" /> README
-                  </ReadmeHeading>
-                  <p className="mt-1 text-sm leading-relaxed">{t(description)}</p>
-                </div>
-                <ul className="flex flex-wrap gap-2">
-                  {stack.map((item) => (
-                    <li key={item} className="rounded-md bg-skill px-2 py-0.5 text-sm text-skill-ink">{t(item)}</li>
-                  ))}
-                </ul>
-                {(demoUrl !== '#' || githubUrl !== '#') && (
-                  <div className="flex flex-wrap gap-3 text-sm text-link">
-                    {demoUrl !== '#' && <a href={demoUrl} className="hover:underline">{t('Демо')}</a>}
-                    {githubUrl !== '#' && <a href={githubUrl} className="hover:underline">{t('Вихідний код')}</a>}
+        {projects.map(({ title, description, stack, image, demoUrl, githubUrl }) => {
+          const projectUrl = demoUrl !== '#' ? demoUrl : githubUrl
+          return (
+            <li key={title} className="overflow-hidden rounded-xl border border-line bg-canvas print:break-inside-avoid">
+              <article>
+                <img
+                  src={`${import.meta.env.BASE_URL}${image.slice(1)}`}
+                  alt=""
+                  width={720}
+                  height={420}
+                  loading="lazy"
+                  decoding="async"
+                  className="aspect-video w-full border-b border-line bg-panel object-cover"
+                />
+                <div className="space-y-2 p-3.5">
+                  <div className="flex items-start gap-2">
+                    <FolderGit2 size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
+                    <ProjectHeading className="min-w-0 flex-1 font-semibold tracking-tight">
+                      {projectUrl === '#' ? title : (
+                        <a href={projectUrl} className="group flex items-center justify-between gap-2 hover:underline">
+                          {title}
+                          <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-muted group-hover:text-ink" />
+                        </a>
+                      )}
+                    </ProjectHeading>
                   </div>
-                )}
-              </div>
-            </article>
-          </li>
-        ))}
+                  <p className="text-sm leading-relaxed text-muted">{t(description)}</p>
+                  <p className="text-sm text-muted">{stack.map(item => t(item)).join(' · ')}</p>
+                  {demoUrl !== '#' && githubUrl !== '#' && (
+                    <a href={githubUrl} className="inline-block text-sm text-link hover:underline">{t('Вихідний код')}</a>
+                  )}
+                </div>
+              </article>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

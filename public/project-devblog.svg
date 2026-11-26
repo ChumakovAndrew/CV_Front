@@ -1,5 +1,5 @@
 <svg width="720" height="420" viewBox="0 0 720 420" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="720" height="420" rx="28" fill="#10101A" />
+  <rect width="720" height="420" fill="#10101A" />
   <rect x="24" y="30" width="672" height="360" rx="22" fill="#161628" stroke="rgba(255,255,255,0.08)" />
   <rect x="62" y="68" width="250" height="18" rx="9" fill="#2B2B45" />
   <rect x="62" y="102" width="520" height="13" rx="6" fill="#25253C" />
