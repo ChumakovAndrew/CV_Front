@@ -20,11 +20,12 @@ function encodePhoto(file: File, errorMessage: string) {
   })
 }
 
-export function ProjectEditor({ project, write, onClose, onSave }: {
+export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSave }: {
   project?: Project
   write: WriteContent
   onClose: () => void
   onSave: (replacedPhotoId?: number) => void
+  onDelete?: () => void
 }) {
   const { language, t } = useLanguage()
   const [title, setTitle] = useState(project?.title ?? '')
@@ -96,7 +97,7 @@ export function ProjectEditor({ project, write, onClose, onSave }: {
                 if (!window.confirm(t('Видалити цей проєкт?'))) return
                 void action.run(async () => {
                   await write(`${projectsPath}/${project.id}`, 'DELETE')
-                  onSave()
+                  onDelete()
                 })
               }}>{t('Видалити проєкт')}</button>
             )}

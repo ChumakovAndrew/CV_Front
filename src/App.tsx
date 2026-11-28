@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
 import { Blog } from './components/Blog'
-import { homepageProfilePath, projectsPath, readOptional, type Article, type HomepageProfile, type ProjectsResponse } from './data/api'
+import { homepageProfilePath, projectsPath, readOptional, type Article, type HomepageProfile, type Project, type ProjectsResponse } from './data/api'
 import { defaultHomepageHighlights, defaultHomepageProfile } from './data/homepageProfile'
 import { useProfilePhoto } from './data/useProfilePhoto'
 import { useOwnerSession } from './data/useOwnerSession'
@@ -13,6 +13,7 @@ import { Updates } from './components/Updates'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { Projects } from './components/Projects'
+import { ProjectDetails } from './components/ProjectDetails'
 
 function articleSlug(segment: string) {
   try {
@@ -42,10 +43,17 @@ function App() {
   const [locationHash, setLocationHash] = useState(() => window.location.hash)
   const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
   const blogSlug = locationHash.startsWith('#blog/') ? locationHash.slice('#blog/'.length) || undefined : undefined
-  const activeSection = locationHash === '#experience' || locationHash === '#admin' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
+  const projectRoute = locationHash.startsWith('#projects/')
+  const projectId = projectRoute ? locationHash.slice('#projects/'.length) : ''
+  const validProjectId = /^[1-9]\d{0,9}$/.test(projectId) && Number(projectId) <= 2147483647
+  const activeSection = locationHash === '#experience' || locationHash === '#admin' ? '#updates'
+    : blogPage ? '#blog' : projectRoute ? '#projects' : locationHash || '#hero'
   const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
-  const projectsResult = useApiContent<ProjectsResponse>(page === 'profile' || page === 'projects' ? projectsPath : null, undefined, projectsRevision)
+  const projectsResult = useApiContent<ProjectsResponse>(page === 'profile' || (page === 'projects' && !projectRoute) ? projectsPath : null, undefined, projectsRevision)
+  const projectResult = useApiContent<Project>(validProjectId ? `${projectsPath}/${projectId}` : null, readOptional, projectsRevision)
+  const projectStatus = validProjectId ? projectResult.status : 'ready'
+  const project = projectResult.status === 'ready' ? projectResult.data : null
   function refreshProjects(replacedPhotoId?: number) {
     if (replacedPhotoId !== undefined) {
       setProjectPhotoRevisions(previous => ({
@@ -72,24 +80,24 @@ function App() {
 
   useEffect(() => {
     if (!locationHash) return
-    const target = document.getElementById(activeSection.slice(1))
+    const target = document.getElementById((projectRoute ? locationHash : activeSection).slice(1))
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: 'start' })
-  }, [activeSection, locationHash])
+  }, [activeSection, locationHash, projectRoute])
 
   useEffect(() => {
     document.documentElement.lang = language
     const name = translate(language, 'Андрій Чумаков')
     const pageTitles = {
       updates: 'Оновлення',
-      projects: 'Проєкти',
+      projects: projectRoute && projectStatus === 'ready' && !project ? 'Проєкт не знайдено' : 'Проєкти',
       about: 'Про мене',
       blog: blogSlug && articleStatus === 'ready' && !article ? 'Статтю не знайдено' : 'Блог',
     }
     document.title = page === 'profile'
       ? `${profileText.name} | ${profileText.role}`
-      : `${article?.title ?? translate(language, pageTitles[page])} | ${name}`
-  }, [article, articleStatus, blogSlug, language, page, profileText])
+      : `${article?.title ?? project?.title ?? translate(language, pageTitles[page])} | ${name}`
+  }, [article, articleStatus, blogSlug, language, page, profileText, project, projectRoute, projectStatus])
 
   function changeLanguage(nextLanguage: Language) {
     setLanguage(nextLanguage)
@@ -113,21 +121,36 @@ function App() {
   return (
     <LanguageContext.Provider value={language}>
       <div className="cv-shell flex h-dvh flex-col overflow-hidden bg-header text-ink">
-        <Navbar photoSrc={photo.src} activeSection={activeSection} onLanguageChange={changeLanguage} signedIn={Boolean(owner.writeContent)} onOwnerAction={owner.writeContent ? owner.signOut : owner.openLogin} />
+        <Navbar contentHref={projectRoute ? locationHash : undefined} photoSrc={photo.src} activeSection={activeSection} onLanguageChange={changeLanguage} signedIn={Boolean(owner.writeContent)} onOwnerAction={owner.writeContent ? owner.signOut : owner.openLogin} />
         {owner.loginOpen && (
           <Modal title={translate(language, 'Вхід власника')} onClose={owner.signOut}>
             <div lang="uk"><LoginForm expired={owner.expired} onLogin={owner.signIn} /></div>
           </Modal>
         )}
         <main
-          key={page}
+          key={projectRoute ? locationHash : page}
           tabIndex={0}
           className="cv-content mx-2 mb-2 min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain scroll-pt-4 scroll-smooth rounded-xl border border-line shadow-sm bg-canvas focus-visible:-outline-offset-2 motion-reduce:scroll-auto lg:mr-6 lg:ml-52"
         >
           {page !== 'profile' ? (
             <div className="mx-auto max-w-[69rem] px-4 py-6 sm:px-6">
               {page === 'updates' && <Updates standalone write={owner.writeContent} />}
-              {page === 'projects' && <Projects standalone result={projectsResult} photoRevisions={projectPhotoRevisions} refresh={refreshProjects} write={owner.writeContent} />}
+              {page === 'projects' && (projectRoute ? (
+                <ProjectDetails
+                  sectionId={locationHash.slice(1)}
+                  status={projectStatus}
+                  project={project}
+                  photoRevision={project ? projectPhotoRevisions[project.id] : undefined}
+                  write={owner.writeContent}
+                  refresh={refreshProjects}
+                  onDelete={() => {
+                    if (window.location.hash === locationHash) window.location.replace('#projects')
+                    refreshProjects()
+                  }}
+                />
+              ) : (
+                <Projects standalone result={projectsResult} photoRevisions={projectPhotoRevisions} refresh={refreshProjects} write={owner.writeContent} />
+              ))}
               {page === 'about' && <About standalone write={owner.writeContent} />}
               {page === 'blog' && (blogSlug
                 ? <Blog {...blogActions} article={article} status={articleStatus} articleRequested />

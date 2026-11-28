@@ -79,6 +79,7 @@ const translations: Record<string, string> = {
   'Редагувати проєкт': 'Edit project',
   'Видалити проєкт': 'Delete project',
   'Видалити цей проєкт?': 'Delete this project?',
+  'Проєкт не знайдено': 'Project not found',
   'Проєктів поки немає.': 'No projects yet.',
   'Повторити': 'Retry',
   'Назва проєкту': 'Project title',

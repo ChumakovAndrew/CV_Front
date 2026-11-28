@@ -9,6 +9,7 @@ const sections = [
 ]
 
 type NavbarProps = {
+  contentHref?: string
   photoSrc: string
   signedIn: boolean
   onOwnerAction: () => void
@@ -16,7 +17,7 @@ type NavbarProps = {
   onLanguageChange: (language: Language) => void
 }
 
-export function Navbar({ photoSrc, activeSection, onLanguageChange, signedIn, onOwnerAction }: NavbarProps) {
+export function Navbar({ contentHref, photoSrc, activeSection, onLanguageChange, signedIn, onOwnerAction }: NavbarProps) {
   const { language, t } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState(() =>
@@ -48,7 +49,7 @@ export function Navbar({ photoSrc, activeSection, onLanguageChange, signedIn, on
         }
       }}
     >
-      <a href={contentLink} className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:bg-canvas focus:px-4 focus:py-2">
+      <a href={contentHref ?? contentLink} className="sr-only focus:not-sr-only focus:absolute focus:z-40 focus:bg-canvas focus:px-4 focus:py-2">
         {t('Перейти до вмісту')}
       </a>
       <div className="flex h-12 items-center justify-end px-3">

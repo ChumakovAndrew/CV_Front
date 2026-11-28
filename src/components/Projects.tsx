@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { FolderGit2 } from 'lucide-react'
+import { ArrowUpRight, FolderGit2 } from 'lucide-react'
 import { useLanguage } from '../data/localization'
 import type { Project, ProjectsResponse, WriteContent } from '../data/api'
 import type { useApiContent } from '../data/useApiContent'
 import { SectionTitle } from './SectionTitle'
-import { ContentMarkdown } from './ContentMarkdown'
+import { projectCover, projectDescription, projectExcerpt } from '../data/projectContent'
 import { PublicContentStatus } from './PublicContentStatus'
 import { ProjectEditor } from './admin/ProjectEditor'
-
-const builtInCovers = new Set(['project-microcycle.svg', 'project-devblog.svg', 'project-spotify.svg'])
 
 export function Projects({ standalone = false, result, photoRevisions, refresh, write }: {
   standalone?: boolean
@@ -44,35 +42,39 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
       {items.length > 0 && (
         <ul className="mt-3 grid gap-3 sm:grid-cols-2">
           {items.map(project => {
-            const { id, title, descriptions, stack, photoUrl, coverAsset } = project
-            const photoRevision = photoRevisions[id]
-            const src = photoUrl
-              ? (photoRevision ? `${photoUrl}?v=${photoRevision}` : photoUrl)
-              : (coverAsset && builtInCovers.has(coverAsset) ? `${import.meta.env.BASE_URL}${coverAsset}` : null)
-            const descriptionLocale = descriptions[language] ? language : language === 'uk' ? 'en' : 'uk'
+            const { id, title, stack } = project
+            const href = `#projects/${id}`
+            const src = projectCover(project, photoRevisions[id])
+            const { locale, markdown } = projectDescription(project, language)
+            const excerpt = projectExcerpt(markdown)
 
             return (
               <li key={id} className="min-w-0 overflow-hidden rounded-xl border border-line bg-canvas print:break-inside-avoid">
                 <article>
                   {src && (
-                    <img
-                      src={src}
-                      alt=""
-                      width={720}
-                      height={420}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-video w-full border-b border-line bg-panel object-cover"
-                    />
+                    <a href={href} aria-label={title} tabIndex={-1} className="block">
+                      <img
+                        src={src}
+                        alt=""
+                        width={720}
+                        height={420}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-video w-full border-b border-line bg-panel object-cover"
+                      />
+                    </a>
                   )}
                   <div className="space-y-2 p-3.5">
                     <div className="flex items-start gap-2">
                       <FolderGit2 size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
-                      <ProjectHeading className="min-w-0 flex-1 break-words font-semibold tracking-tight">{title}</ProjectHeading>
+                      <ProjectHeading className="min-w-0 flex-1 break-words font-semibold tracking-tight">
+                        <a href={href} className="flex items-start justify-between gap-2 text-link hover:underline">
+                          {title}
+                          <ArrowUpRight size={15} aria-hidden="true" className="mt-0.5 shrink-0 text-muted" />
+                        </a>
+                      </ProjectHeading>
                     </div>
-                    <div lang={descriptionLocale} className="blog-markdown text-sm text-muted">
-                      <ContentMarkdown>{descriptions[descriptionLocale] ?? ''}</ContentMarkdown>
-                    </div>
+                    {excerpt && <p lang={locale} className="break-words text-sm text-muted">{excerpt}</p>}
                     <p className="break-words text-sm text-muted">{stack.map(item => t(item)).join(' · ')}</p>
                     {write && (
                       <button type="button" className="cv-button print:hidden" aria-label={`${t('Редагувати проєкт')} – ${title}`} onClick={() => setEditor(project)}>
