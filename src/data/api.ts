@@ -28,12 +28,21 @@ export type UpdateFields = {
 }
 export type Update = UpdateFields & { id: string }
 
+export const projectsPath = '/projects'
+export type ProjectFields = {
+  title: string
+  descriptions: Partial<Record<Language, string>>
+  stack: string[]
+}
+export type Project = ProjectFields & { id: number; photoUrl: string | null; coverAsset: string | null }
+export type ProjectsResponse = { items: Project[] }
+
 export const markdownLimit = 256 * 1024
 
 const errorMessages: Record<number, string> = {
   404: 'Запис не знайдено.',
   409: 'Дата має збігатися з датою наявної статті.',
-  413: 'Розмір Markdown перевищує 256 КіБ.',
+  413: 'Розмір запиту перевищує допустимий ліміт.',
   415: 'API не підтримує цей тип вмісту.',
   422: 'Перевірте значення полів.',
 }
@@ -135,7 +144,7 @@ export async function write(
   let body: string | undefined
   if (typeof payload === 'string') {
     if (new TextEncoder().encode(payload).length > markdownLimit) {
-      throw new Error(errorMessages[413])
+      throw new Error('Розмір Markdown перевищує 256 КіБ.')
     }
     headers.set('Content-Type', 'text/markdown; charset=utf-8')
     body = payload

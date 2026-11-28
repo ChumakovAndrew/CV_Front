@@ -42,33 +42,3 @@ export const techCards = [
     skills: ['SCSS', 'Bootstrap', 'Vite', 'Figma'],
   },
 ]
-
-export const projects = [
-  {
-    title: 'MicroCycle Tracker',
-    description:
-      'Панель для відстеження завдань і звичок, планування щоденних справ та оцінки прогресу.',
-    stack: ['React', 'TypeScript', 'Tailwind'],
-    image: '/project-microcycle.svg',
-    demoUrl: '#',
-    githubUrl: '#',
-  },
-  {
-    title: 'DevBlog Hub',
-    description:
-      'Прототип платформи для розробників із попереднім переглядом статей, фільтрами за тегами та зручним режимом читання.',
-    stack: ['React', 'Vite', 'REST API'],
-    image: '/project-devblog.svg',
-    demoUrl: '#',
-    githubUrl: '#',
-  },
-  {
-    title: 'Spotify Stats',
-    description:
-      'Інтерфейс музичної аналітики з історією прослуховувань і найпопулярнішими виконавцями у вигляді карток.',
-    stack: ['React', 'Інтерфейси для графіків', 'SCSS'],
-    image: '/project-spotify.svg',
-    demoUrl: '#',
-    githubUrl: '#',
-  },
-]

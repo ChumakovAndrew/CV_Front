@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { isLanguage, LanguageContext, translate, type Language } from './data/localization'
 import { About } from './components/About'
 import { Blog } from './components/Blog'
-import { homepageProfilePath, readOptional, type Article, type HomepageProfile } from './data/api'
+import { homepageProfilePath, projectsPath, readOptional, type Article, type HomepageProfile, type ProjectsResponse } from './data/api'
 import { defaultHomepageHighlights, defaultHomepageProfile } from './data/homepageProfile'
 import { useProfilePhoto } from './data/useProfilePhoto'
 import { useOwnerSession } from './data/useOwnerSession'
@@ -36,6 +36,8 @@ function App() {
   })
   const owner = useOwnerSession()
   const photo = useProfilePhoto()
+  const [projectsRevision, setProjectsRevision] = useState(0)
+  const [projectPhotoRevisions, setProjectPhotoRevisions] = useState<Record<number, number>>({})
   const [blogRevision, setBlogRevision] = useState(0)
   const [locationHash, setLocationHash] = useState(() => window.location.hash)
   const blogPage = locationHash === '#blog' || locationHash.startsWith('#blog/')
@@ -43,6 +45,16 @@ function App() {
   const activeSection = locationHash === '#experience' || locationHash === '#admin' ? '#updates' : blogPage ? '#blog' : locationHash || '#hero'
   const pages = { '#updates': 'updates', '#projects': 'projects', '#about': 'about', '#blog': 'blog' } as const
   const page = Object.hasOwn(pages, activeSection) ? pages[activeSection as keyof typeof pages] : 'profile'
+  const projectsResult = useApiContent<ProjectsResponse>(page === 'profile' || page === 'projects' ? projectsPath : null, undefined, projectsRevision)
+  function refreshProjects(replacedPhotoId?: number) {
+    if (replacedPhotoId !== undefined) {
+      setProjectPhotoRevisions(previous => ({
+        ...previous,
+        [replacedPhotoId]: (previous[replacedPhotoId] ?? 0) + 1,
+      }))
+    }
+    setProjectsRevision(revision => revision + 1)
+  }
   const profileResult = useApiContent<HomepageProfile>(page === 'profile' ? homepageProfilePath : null, readOptional)
   const [savedProfile, setSavedProfile] = useState<HomepageProfile | null>(null)
   const profile = savedProfile ?? (profileResult.status === 'ready' ? profileResult.data : null) ?? defaultHomepageProfile
@@ -115,7 +127,7 @@ function App() {
           {page !== 'profile' ? (
             <div className="mx-auto max-w-[69rem] px-4 py-6 sm:px-6">
               {page === 'updates' && <Updates standalone write={owner.writeContent} />}
-              {page === 'projects' && <Projects standalone />}
+              {page === 'projects' && <Projects standalone result={projectsResult} photoRevisions={projectPhotoRevisions} refresh={refreshProjects} write={owner.writeContent} />}
               {page === 'about' && <About standalone write={owner.writeContent} />}
               {page === 'blog' && (blogSlug
                 ? <Blog {...blogActions} article={article} status={articleStatus} articleRequested />
@@ -137,7 +149,7 @@ function App() {
                 <div className="grid gap-7 pt-7 lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)]">
                   <div className="min-w-0 space-y-5">
                     <Updates />
-                    <Projects />
+                    <Projects result={projectsResult} photoRevisions={projectPhotoRevisions} refresh={refreshProjects} />
                   </div>
                   <About contacts={profile.contacts} highlights={(profile.highlights ?? defaultHomepageHighlights)[language]} />
                 </div>
