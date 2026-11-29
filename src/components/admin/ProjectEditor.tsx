@@ -4,20 +4,25 @@ import { useLanguage, type Language } from '../../data/localization'
 import { Modal } from '../Modal'
 import { Field, Feedback } from './EditorControls'
 import { LanguageTabs } from './LanguageTabs'
+import { ProjectPhotoCrop } from './ProjectPhotoCrop'
+import { centeredProjectCrop, encodeProjectCrop, projectPhotoLimit, projectPhotoTypes, type ProjectPhotoDraft } from './projectPhoto'
 import { buttonClass, fieldClass, saveClass, useAction } from './editorState'
 
-const photoTypes = ['image/jpeg', 'image/png', 'image/webp']
-
-function encodePhoto(file: File, errorMessage: string) {
-  return new Promise<string>((resolve, reject) => {
+async function readProjectPhoto(file: File, errorMessage: string) {
+  const src = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = () => {
-      const data = String(reader.result)
-      resolve(data.slice(data.indexOf(',') + 1))
-    }
+    reader.onload = () => resolve(String(reader.result))
     reader.onerror = () => reject(new Error(errorMessage))
     reader.readAsDataURL(file)
   })
+  const image = new Image()
+  image.src = src
+  try {
+    await image.decode()
+  } catch {
+    throw new Error(errorMessage)
+  }
+  return image
 }
 
 export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSave }: {
@@ -31,6 +36,7 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
   const [title, setTitle] = useState(project?.title ?? '')
   const [descriptions, setDescriptions] = useState<Partial<Record<Language, string>>>(project?.descriptions ?? {})
   const [technologies, setTechnologies] = useState(project?.stack.join('\n') ?? '')
+  const [photoDraft, setPhotoDraft] = useState<ProjectPhotoDraft | null>(null)
   const [removeCover, setRemoveCover] = useState(false)
   const action = useAction()
 
@@ -40,8 +46,6 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
     }}>
       <form className="space-y-4" onSubmit={(event) => {
         event.preventDefault()
-        const fileField = event.currentTarget.elements.namedItem('photo') as HTMLInputElement
-        const file = fileField.files?.[0]
         void action.run(async () => {
           if (!Object.values(descriptions).some(markdown => markdown.trim())) {
             throw new Error(t('Додайте опис хоча б однією мовою.'))
@@ -50,10 +54,8 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
           if (!stack.length || stack.length > 30 || stack.some(item => item.length > 80)) {
             throw new Error(t('Вкажіть від 1 до 30 технологій, до 80 символів кожна.'))
           }
-          if (file && (!photoTypes.includes(file.type) || file.size > 8 * 1024 * 1024)) {
-            throw new Error(t('JPEG, PNG або WebP, до 8 МіБ.'))
-          }
-          const photo = removeCover ? null : file ? await encodePhoto(file, t('Не вдалося прочитати фото.')) : undefined
+          const photo = removeCover ? null : photoDraft
+            ? encodeProjectCrop(photoDraft, t('Не вдалося обрізати фото.')) : undefined
           const fields = { title, descriptions, stack, photo }
           if (project) {
             await write(`${projectsPath}/${project.id}`, 'PUT', fields)
@@ -81,9 +83,31 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
             <textarea className={fieldClass} rows={3} required placeholder={t('Одна технологія на рядок.')} value={technologies} onChange={event => setTechnologies(event.target.value)} />
           </Field>
           <Field label={t('Фото проєкту')}>
-            <input className={fieldClass} name="photo" type="file" accept={photoTypes.join(',')} disabled={removeCover} />
+            <input className={fieldClass} type="file" accept={projectPhotoTypes.join(',')} disabled={removeCover} onChange={event => {
+              const file = event.currentTarget.files?.[0]
+              event.currentTarget.value = ''
+              if (!file) return
+              void action.run(async () => {
+                if (!projectPhotoTypes.includes(file.type) || file.size > projectPhotoLimit) {
+                  throw new Error(t('JPEG, PNG або WebP, до 8 МіБ.'))
+                }
+                const image = await readProjectPhoto(file, t('Не вдалося прочитати фото.'))
+                if (image.naturalWidth > 4096 || image.naturalHeight > 4096) {
+                  throw new Error(t('Фото має бути не більше 4096 × 4096 пікселів.'))
+                }
+                setPhotoDraft({ image, crop: centeredProjectCrop(image) })
+              })
+            }} />
           </Field>
           <p className="text-sm text-muted">{t('JPEG, PNG або WebP, до 8 МіБ.')}</p>
+          {photoDraft && !removeCover && (
+            <>
+              <ProjectPhotoCrop draft={photoDraft} disabled={action.pending} onChange={crop => {
+                setPhotoDraft(previous => previous && { ...previous, crop })
+              }} />
+              <button className={buttonClass} type="button" onClick={() => setPhotoDraft(null)}>{t('Скасувати вибір фото')}</button>
+            </>
+          )}
           {(project?.photoUrl || project?.coverAsset) && (
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={removeCover} onChange={event => setRemoveCover(event.target.checked)} />
