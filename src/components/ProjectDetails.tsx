@@ -4,6 +4,7 @@ import { useLanguage } from '../data/localization'
 import type { Project, WriteContent } from '../data/api'
 import { ContentMarkdown } from './ContentMarkdown'
 import { PublicContentStatus } from './PublicContentStatus'
+import { ProjectLinks } from './ProjectLinks'
 import { ProjectEditor } from './admin/ProjectEditor'
 
 export function ProjectDetails({ sectionId, project, status, photoRevision, refresh, write, onDelete }: {
@@ -39,6 +40,10 @@ export function ProjectDetails({ sectionId, project, status, photoRevision, refr
       {project && description && (
         <article className="space-y-5">
           {cover && <img src={cover} alt="" className="max-h-[32rem] w-full rounded-xl border border-line bg-panel object-contain" />}
+          <ProjectLinks repositoryUrl={project.repositoryUrl} demoUrl={project.demoUrl} />
+          <div lang={description.locale} className="blog-markdown">
+            <ContentMarkdown omitLeadingTitle={project.title}>{description.markdown}</ContentMarkdown>
+          </div>
           <div className="space-y-2">
             <h2 className="text-sm font-semibold">{t('Стек технологій')}</h2>
             <ul role="list" className="flex flex-wrap gap-2">
@@ -48,9 +53,6 @@ export function ProjectDetails({ sectionId, project, status, photoRevision, refr
                 </li>
               ))}
             </ul>
-          </div>
-          <div lang={description.locale} className="blog-markdown">
-            <ContentMarkdown omitLeadingTitle={project.title}>{description.markdown}</ContentMarkdown>
           </div>
         </article>
       )}

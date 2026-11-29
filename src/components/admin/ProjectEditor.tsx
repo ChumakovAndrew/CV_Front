@@ -36,6 +36,8 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
   const [title, setTitle] = useState(project?.title ?? '')
   const [descriptions, setDescriptions] = useState<Partial<Record<Language, string>>>(project?.descriptions ?? {})
   const [technologies, setTechnologies] = useState(project?.stack.join('\n') ?? '')
+  const [repositoryUrl, setRepositoryUrl] = useState(project?.repositoryUrl ?? '')
+  const [demoUrl, setDemoUrl] = useState(project?.demoUrl ?? '')
   const [photoDraft, setPhotoDraft] = useState<ProjectPhotoDraft | null>(null)
   const [removeCover, setRemoveCover] = useState(false)
   const action = useAction()
@@ -56,7 +58,11 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
           }
           const photo = removeCover ? null : photoDraft
             ? encodeProjectCrop(photoDraft, t('Не вдалося обрізати фото.')) : undefined
-          const fields = { title, descriptions, stack, photo }
+          const fields = {
+            title, descriptions, stack, photo,
+            repositoryUrl: repositoryUrl.trim() || null,
+            demoUrl: demoUrl.trim() || null,
+          }
           if (project) {
             await write(`${projectsPath}/${project.id}`, 'PUT', fields)
           } else {
@@ -81,6 +87,12 @@ export function ProjectEditor({ project, write, onClose, onSave, onDelete = onSa
           </LanguageTabs>
           <Field label={t('Стек технологій')}>
             <textarea className={fieldClass} rows={3} required placeholder={t('Одна технологія на рядок.')} value={technologies} onChange={event => setTechnologies(event.target.value)} />
+          </Field>
+          <Field label={t('Посилання на репозиторій')}>
+            <input className={fieldClass} type="url" maxLength={2048} placeholder="https://" value={repositoryUrl} onChange={event => setRepositoryUrl(event.target.value)} />
+          </Field>
+          <Field label={t('Посилання на демо')}>
+            <input className={fieldClass} type="url" maxLength={2048} placeholder="https://" value={demoUrl} onChange={event => setDemoUrl(event.target.value)} />
           </Field>
           <Field label={t('Фото проєкту')}>
             <input className={fieldClass} type="file" accept={projectPhotoTypes.join(',')} disabled={removeCover} onChange={event => {

@@ -33,6 +33,8 @@ export type ProjectFields = {
   title: string
   descriptions: Partial<Record<Language, string>>
   stack: string[]
+  repositoryUrl: string | null
+  demoUrl: string | null
 }
 export type Project = ProjectFields & { id: number; photoUrl: string | null; coverAsset: string | null }
 export type ProjectsResponse = { items: Project[] }

@@ -193,3 +193,24 @@
     @apply bg-panel;
   }
 }
+
+@layer components {
+  .project-excerpt {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  @container (min-width: 30rem) {
+    .project-excerpt-slot {
+      container-type: size;
+      flex: 1 0 2.5rem;
+    }
+
+    .project-excerpt-slot > .project-excerpt {
+      -webkit-line-clamp: 2;
+      -webkit-line-clamp: round(down, calc(100cqh / 1lh), 1);
+    }
+  }
+}

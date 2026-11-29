@@ -6,6 +6,7 @@ import type { useApiContent } from '../data/useApiContent'
 import { SectionTitle } from './SectionTitle'
 import { projectCover, projectDescription, projectExcerpt } from '../data/projectContent'
 import { PublicContentStatus } from './PublicContentStatus'
+import { ProjectLinks } from './ProjectLinks'
 import { ProjectEditor } from './admin/ProjectEditor'
 
 export function Projects({ standalone = false, result, photoRevisions, refresh, write }: {
@@ -64,7 +65,7 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
                       />
                     </a>
                   )}
-                  <div className="min-w-0 flex-1 space-y-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2 self-stretch">
                     <div className="flex items-start gap-2">
                       <FolderGit2 size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
                       <ProjectHeading className="min-w-0 flex-1 break-words font-semibold tracking-tight">
@@ -74,13 +75,18 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
                         </a>
                       </ProjectHeading>
                     </div>
-                    {excerpt && <p lang={locale} className="break-words text-sm text-muted">{excerpt}</p>}
-                    <p className="break-words text-sm text-muted">{stack.map(item => t(item)).join(' · ')}</p>
+                    {excerpt && (
+                      <div className={src ? 'project-excerpt-slot' : undefined}>
+                        <p lang={locale} className="project-excerpt break-words text-sm/5 text-muted">{excerpt}</p>
+                      </div>
+                    )}
+                    <ProjectLinks repositoryUrl={project.repositoryUrl} demoUrl={project.demoUrl} />
                     {write && (
-                      <button type="button" className="cv-button print:hidden" aria-label={`${t('Редагувати проєкт')} – ${title}`} onClick={() => setEditor(project)}>
+                      <button type="button" className="cv-button self-start print:hidden" aria-label={`${t('Редагувати проєкт')} – ${title}`} onClick={() => setEditor(project)}>
                         {t('Редагувати проєкт')}
                       </button>
                     )}
+                    <p className="mt-auto break-words text-sm text-muted">{stack.map(item => t(item)).join(' · ')}</p>
                   </div>
                 </article>
               </li>

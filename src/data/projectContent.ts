@@ -20,11 +20,10 @@ export function projectDescription({ descriptions }: Project, language: Language
 }
 
 export function projectExcerpt(markdown: string) {
-  for (const node of markdownParser.parse(markdown).children) {
-    if (node.type !== 'paragraph') continue
-    const text = toString(node, { includeHtml: false, includeImageAlt: false }).replace(/\s+/g, ' ').trim()
-    if (!text) continue
-    return text.length > 180 ? `${text.slice(0, 180).trimEnd()}…` : text
-  }
-  return ''
+  const nodes = markdownParser.parse(markdown).children
+  const textOf = (node: (typeof nodes)[number]) =>
+    toString(node, { includeHtml: false, includeImageAlt: false }).replace(/\s+/g, ' ').trim()
+  const paragraphs = nodes.filter(node => node.type === 'paragraph').map(textOf).filter(Boolean)
+  const text = (paragraphs.length ? paragraphs : nodes.map(textOf).filter(Boolean)).join(' ')
+  return text.length > 1000 ? `${text.slice(0, 1000).trimEnd()}…` : text
 }
