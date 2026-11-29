@@ -169,7 +169,7 @@ function App() {
                   readOriginal={owner.readOriginalPhoto}
                   onPhotoChange={photo.refresh}
                 />
-                <div className="grid gap-7 pt-7 lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)]">
+                <div className="grid gap-7 pt-6 lg:grid-cols-[minmax(0,2.6fr)_minmax(17rem,1fr)]">
                   <div className="min-w-0 space-y-5">
                     <Updates />
                     <Projects result={projectsResult} photoRevisions={projectPhotoRevisions} refresh={refreshProjects} />

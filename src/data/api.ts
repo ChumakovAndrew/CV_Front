@@ -20,11 +20,13 @@ export type UpdateTranslation = {
   details?: string
   linkLabel?: string
 }
+export type UpdateIcon = 'branch' | 'commit' | 'release' | 'task' | 'fix' | 'improvement'
 export type UpdateFields = {
   date: string
   category: 'working' | 'news'
   text: Record<Language, UpdateTranslation>
   href?: string | null
+  icon?: UpdateIcon | null
 }
 export type Update = UpdateFields & { id: string }
 

@@ -50,10 +50,10 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
             const excerpt = projectExcerpt(markdown)
 
             return (
-              <li key={id} className="min-w-0 py-4 first:pt-0 last:pb-0 print:break-inside-avoid">
+              <li key={id} className="min-w-0 py-3.5 first:pt-0 last:pb-0 print:break-inside-avoid">
                 <article className="flex flex-col items-start gap-3 @min-[30rem]:flex-row @min-[30rem]:gap-5">
                   {src && (
-                    <a href={href} aria-label={title} tabIndex={-1} className="block min-w-0 w-full @min-[30rem]:w-2/5 @min-[30rem]:max-w-xs @min-[30rem]:shrink-0">
+                    <a href={href} aria-label={title} tabIndex={-1} className={`block min-w-0 w-full @min-[30rem]:shrink-0 ${standalone ? '@min-[30rem]:w-2/5 @min-[30rem]:max-w-xs' : '@min-[30rem]:w-[calc(min(40%,20rem)-1.625rem)]'}`}>
                       <img
                         src={src}
                         alt=""

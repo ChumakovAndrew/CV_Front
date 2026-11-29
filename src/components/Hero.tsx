@@ -50,17 +50,17 @@ export function Hero({ photoSrc, write, readOriginal, onPhotoChange, profile, pr
   const [editing, setEditing] = useState(false)
   const { name, role, status } = profile.text[language]
   return (
-    <section id="hero" tabIndex={-1} className="pt-5">
+    <section id="hero" tabIndex={-1} className="pt-[15px]">
       <div className="flex items-center gap-3 sm:gap-4">
         <img
           src={photoSrc}
           alt=""
-          width={112}
-          height={112}
-          className="size-16 shrink-0 rounded-full border border-line bg-panel object-cover sm:size-28"
+          width={140}
+          height={140}
+          className="size-16 shrink-0 rounded-full border border-line bg-panel object-cover sm:size-35"
         />
         <div>
-          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{name}</h1>
+          <h1 className="text-xl font-semibold tracking-tight sm:text-[26px]/8">{name}</h1>
           <p className="mt-1 text-sm text-muted">{role}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className="inline-flex items-center gap-1 text-muted">

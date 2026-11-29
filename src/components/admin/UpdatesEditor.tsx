@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent } from 'react'
-import type { Update, UpdateFields, UpdateTranslation, WriteContent } from '../../data/api'
+import type { Update, UpdateFields, UpdateIcon, UpdateTranslation, WriteContent } from '../../data/api'
 import { useLanguage, type Language } from '../../data/localization'
 import { Feedback, Field } from './EditorControls'
 import { fieldClass, saveClass, useAction } from './editorState'
 import { LanguageTabs } from './LanguageTabs'
+import { timelineIcon, updateIcons } from '../updateIcons'
 
 const translationFields = {
   title: 'Назва',
@@ -48,6 +49,7 @@ export default function UpdatesEditor({ selected, write, onSave }: {
       void action.run(async () => {
         const text = { uk: cleanTranslation(draft.text.uk), en: cleanTranslation(draft.text.en) }
         const href = draft.href?.trim() || null
+        const icon = draft.icon ?? null
         const fields = { date: draft.date, category: draft.category, text }
         try {
           if (selected) {
@@ -59,9 +61,10 @@ export default function UpdatesEditor({ selected, write, onSave }: {
               en: cleanTranslation(selected.text.en),
             })) patch.text = text
             if (href !== (selected.href ?? null)) patch.href = href
+            if (icon !== (selected.icon ?? null)) patch.icon = icon
             if (Object.keys(patch).length) await write(`/updates/${encodeURIComponent(selected.id)}`, 'PATCH', patch)
           } else {
-            await write('/updates', 'POST', { ...fields, ...(href && { href }) })
+            await write('/updates', 'POST', { ...fields, ...(href && { href }), ...(icon && { icon }) })
           }
         } catch {
           throw new Error(t('Не вдалося зберегти оновлення.'))
@@ -81,6 +84,30 @@ export default function UpdatesEditor({ selected, write, onSave }: {
             </select>
           </Field>
         </div>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium">{t('Іконка оновлення')}</legend>
+          <div className="flex flex-wrap gap-2">
+            {([null, ...Object.keys(updateIcons)] as (UpdateIcon | null)[]).map(icon => {
+              const Icon = timelineIcon(draft.category, icon)
+              const label = icon ? updateIcons[icon].label : 'Автоматично'
+              return (
+                <label key={icon ?? 'automatic'} className="relative">
+                  <input
+                    type="radio"
+                    name="update-icon"
+                    className="peer sr-only"
+                    checked={icon === (draft.icon ?? null)}
+                    onChange={() => setDraft(current => ({ ...current, icon }))}
+                  />
+                  <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-line px-2.5 py-2 text-sm text-muted hover:bg-control-hover peer-checked:border-accent peer-checked:bg-canvas peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
+                    <Icon size={15} aria-hidden="true" />
+                    {t(label)}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
         <Field label={t('Адреса посилання (необов’язково)')}>
           <input className={fieldClass} value={draft.href ?? ''} onChange={(event) => setDraft({ ...draft, href: event.target.value })} />
         </Field>

@@ -1,4 +1,4 @@
-import { ChevronRight, CircleDot, GitCommitHorizontal } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useId, useState } from 'react'
 import { useLanguage } from '../data/localization'
 import { read, type Update, type WriteContent } from '../data/api'
@@ -8,6 +8,7 @@ import { useAction } from './admin/editorState'
 import { Modal } from './Modal'
 import { PublicContentStatus } from './PublicContentStatus'
 import { SectionTitle } from './SectionTitle'
+import { timelineIcon } from './updateIcons'
 
 const categoryLabels = {
   working: 'У роботі',
@@ -73,9 +74,9 @@ export function Updates({ standalone = false, write }: { standalone?: boolean; w
   if (!write && editor) setEditor(null)
   const result = useApiContent<{ items: Update[] }>('/updates', read, revision)
   const updates = result.status === 'ready' ? result.data?.items ?? [] : []
-  const entries = standalone && filter !== 'all'
-    ? updates.filter(({ category }) => category === filter)
-    : updates
+  const entries = standalone
+    ? (filter === 'all' ? updates : updates.filter(({ category }) => category === filter))
+    : updates.slice(0, 2)
   const title = t('Оновлення')
   const description = t('Над чим працюю та що змінилося в моїх проєктах.')
 
@@ -121,9 +122,9 @@ export function Updates({ standalone = false, write }: { standalone?: boolean; w
       {write && <Feedback {...action} pendingLabel={t('Виконується запит…')} />}
       <ol role="list" className="mt-5">
         {entries.map((entry) => {
-          const { id, date, category, text, href } = entry
+          const { id, date, category, text, href, icon } = entry
           const { title, description, details, linkLabel } = text[language]
-          const Icon = category === 'working' ? CircleDot : GitCommitHorizontal
+          const Icon = timelineIcon(category, icon)
           return (
             <li
               key={id}
@@ -139,7 +140,9 @@ export function Updates({ standalone = false, write }: { standalone?: boolean; w
                   {!standalone && <p>{t(categoryLabels[category])}</p>}
                 </div>
                 <div className="min-w-0 space-y-1 sm:col-start-1">
-                  <p className={`text-sm leading-relaxed text-muted ${standalone ? '' : 'truncate'}`}>{description}</p>
+                  {(standalone || !(details || href)) && (
+                    <p className={`text-sm leading-relaxed text-muted ${standalone ? '' : 'truncate'}`}>{description}</p>
+                  )}
                   {standalone && <p className="text-xs text-muted">{t(categoryLabels[category])}</p>}
                   <UpdateActions details={details} href={href} linkLabel={linkLabel} inline={!standalone} />
                 </div>
