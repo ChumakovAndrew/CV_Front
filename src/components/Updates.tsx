@@ -1,5 +1,5 @@
-import { CircleDot, GitCommitHorizontal } from 'lucide-react'
-import { lazy, Suspense, useState } from 'react'
+import { ChevronRight, CircleDot, GitCommitHorizontal } from 'lucide-react'
+import { lazy, Suspense, useId, useState } from 'react'
 import { useLanguage } from '../data/localization'
 import { read, type Update, type WriteContent } from '../data/api'
 import { useApiContent } from '../data/useApiContent'
@@ -17,6 +17,51 @@ const categoryLabels = {
 const filters = ['all', 'working', 'news'] as const
 
 const UpdatesEditor = lazy(() => import('./admin/UpdatesEditor'))
+
+function UpdateActions({ details, href, linkLabel, inline }: {
+  details?: string
+  href?: string | null
+  linkLabel?: string
+  inline: boolean
+}) {
+  const { t } = useLanguage()
+  const [expanded, setExpanded] = useState(false)
+  const detailsId = useId()
+  const link = href && <a href={href} className="inline-block text-sm text-link hover:underline">{linkLabel ?? t('Відкрити посилання')}</a>
+
+  if (inline && details && href) {
+    return (
+      <div className="space-y-1 text-sm">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            className="inline-flex cursor-pointer items-center gap-1 text-link hover:underline"
+            onClick={() => setExpanded(current => !current)}
+          >
+            <ChevronRight size={12} aria-hidden="true" className={expanded ? 'rotate-90' : undefined} />
+            {t('Докладніше')}
+          </button>
+          {link}
+        </div>
+        <p id={detailsId} hidden={!expanded} className="text-muted">{details}</p>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      {details && (
+        <details className="text-sm">
+          <summary className="w-fit cursor-pointer text-link hover:underline">{t('Докладніше')}</summary>
+          <p className="mt-1 text-muted">{details}</p>
+        </details>
+      )}
+      {link}
+    </>
+  )
+}
 
 export function Updates({ standalone = false, write }: { standalone?: boolean; write?: WriteContent }) {
   const { language, t } = useLanguage()
@@ -89,17 +134,14 @@ export function Updates({ standalone = false, write }: { standalone?: boolean; w
               </span>
               <article className="grid min-w-0 gap-x-5 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline">
                 <h3 className="text-sm font-semibold">{title}</h3>
-                <time dateTime={date} className="text-xs text-muted sm:text-right">{dateFormat.format(new Date(date))}</time>
-                <div className="space-y-1 sm:col-start-1">
-                  <p className="text-sm leading-relaxed text-muted">{description}</p>
-                  <p className="text-xs text-muted">{t(categoryLabels[category])}</p>
-                  {details && (
-                    <details className="text-sm">
-                      <summary className="w-fit cursor-pointer text-link hover:underline">{t('Докладніше')}</summary>
-                      <p className="mt-1 text-muted">{details}</p>
-                    </details>
-                  )}
-                  {href && <a href={href} className="inline-block text-sm text-link hover:underline">{linkLabel ?? t('Відкрити посилання')}</a>}
+                <div className={`space-y-1 text-xs text-muted sm:text-right ${standalone ? '' : 'sm:row-span-2 sm:self-start'}`}>
+                  <time dateTime={date} className="block">{dateFormat.format(new Date(date))}</time>
+                  {!standalone && <p>{t(categoryLabels[category])}</p>}
+                </div>
+                <div className="min-w-0 space-y-1 sm:col-start-1">
+                  <p className={`text-sm leading-relaxed text-muted ${standalone ? '' : 'truncate'}`}>{description}</p>
+                  {standalone && <p className="text-xs text-muted">{t(categoryLabels[category])}</p>}
+                  <UpdateActions details={details} href={href} linkLabel={linkLabel} inline={!standalone} />
                 </div>
                 {standalone && write && (
                   <div className="flex flex-wrap gap-x-4 gap-y-2 sm:col-span-2 print:hidden">
