@@ -21,7 +21,7 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
   const items = result.status === 'ready' ? result.data?.items ?? [] : []
 
   return (
-    <section id={standalone ? 'projects' : undefined} tabIndex={standalone ? -1 : undefined}>
+    <section className="@container" id={standalone ? 'projects' : undefined} tabIndex={standalone ? -1 : undefined}>
       {standalone ? (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
           <h1 className="text-2xl font-semibold tracking-tight">{t('Проєкти')}</h1>
@@ -40,7 +40,7 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
         <button type="button" className="cv-button mt-2" onClick={() => refresh()}>{t('Повторити')}</button>
       )}
       {items.length > 0 && (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+        <ul role="list" className="mt-3 divide-y divide-line">
           {items.map(project => {
             const { id, title, stack } = project
             const href = `#projects/${id}`
@@ -49,10 +49,10 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
             const excerpt = projectExcerpt(markdown)
 
             return (
-              <li key={id} className="min-w-0 overflow-hidden rounded-xl border border-line bg-canvas print:break-inside-avoid">
-                <article>
+              <li key={id} className="min-w-0 py-4 first:pt-0 last:pb-0 print:break-inside-avoid">
+                <article className="flex flex-col items-start gap-3 @min-[30rem]:flex-row @min-[30rem]:gap-5">
                   {src && (
-                    <a href={href} aria-label={title} tabIndex={-1} className="block">
+                    <a href={href} aria-label={title} tabIndex={-1} className="block min-w-0 w-full @min-[30rem]:w-2/5 @min-[30rem]:max-w-xs @min-[30rem]:shrink-0">
                       <img
                         src={src}
                         alt=""
@@ -60,11 +60,11 @@ export function Projects({ standalone = false, result, photoRevisions, refresh, 
                         height={420}
                         loading="lazy"
                         decoding="async"
-                        className="aspect-video w-full border-b border-line bg-panel object-cover"
+                        className="aspect-video w-full rounded-lg border border-line bg-panel object-contain"
                       />
                     </a>
                   )}
-                  <div className="space-y-2 p-3.5">
+                  <div className="min-w-0 flex-1 space-y-2">
                     <div className="flex items-start gap-2">
                       <FolderGit2 size={17} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
                       <ProjectHeading className="min-w-0 flex-1 break-words font-semibold tracking-tight">
