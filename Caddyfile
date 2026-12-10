@@ -1,0 +1,11 @@
+:{$PORT:8080} {
+	handle /api/v1/* {
+		reverse_proxy {$BACKEND_UPSTREAM:backend.railway.internal:3000}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}
